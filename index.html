@@ -158,7 +158,7 @@
   // Selectable browser-generated celebration music styles.
   const sound=document.createElement('button');
   sound.className='btn secondary';sound.id='soundToggle';sound.textContent='▶ Play music';
-  const musicStyle=document.createElement('select');musicStyle.id='musicStyle';musicStyle.className='input';musicStyle.style.maxWidth='230px';musicStyle.style.margin='12px auto';musicStyle.innerHTML='<option value="piano">🎹 Soft piano</option><option value="bells">🔔 Festive bells</option><option value="ambient">🌙 Calm ambient</option>';
+  const musicStyle=document.createElement('select');musicStyle.id='musicStyle';musicStyle.className='input';musicStyle.style.maxWidth='230px';musicStyle.style.margin='12px auto';musicStyle.innerHTML='<option value="piano">🎹 Soft piano</option><option value="bells">🔔 Festive bells</option><option value="ambient">🌙 Calm ambient</option><option value="party">🎉 Party Beat</option>';
   const musicBox=document.createElement('div');musicBox.style.display='flex';musicBox.style.flexDirection='column';musicBox.style.alignItems='center';musicBox.append(sound,musicStyle);
   document.querySelector('.hero .countdown').after(musicBox);
   // Optional personal audio track: visitors can play their own MP3/M4A locally.
@@ -199,6 +199,30 @@
     }else if(style==='bells'){
       const notes=[659.25,783.99,987.77,1318.51,1174.66,987.77,1046.5,1318.51,1567.98,1318.51,1174.66,987.77];
       notes.forEach((hz,i)=>{const at=t+i*.3;tone(hz,at,.95,.045,'sine');tone(hz*2,at+.025,.65,.014,'sine');tone(hz*3,at+.04,.38,.006,'triangle')});
+    }else if(style==='party'){
+      // Upbeat, copyright-free browser-generated dance beat (about 120 BPM).
+      const beat=.5;
+      function kick(at){
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type='sine';o.frequency.setValueAtTime(145,at);o.frequency.exponentialRampToValueAtTime(48,at+.16);
+        g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.34,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+.2);
+        o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+.22);
+      }
+      function noiseHit(at,level,duration){
+        const length=Math.floor(audioCtx.sampleRate*duration),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
+        for(let j=0;j<length;j++)data[j]=(Math.random()*2-1)*(1-j/length);
+        const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+        src.buffer=buffer;filter.type='highpass';filter.frequency.value=level>0.04?1300:6500;
+        g.gain.setValueAtTime(level,at);g.gain.exponentialRampToValueAtTime(.0001,at+duration);
+        src.connect(filter);filter.connect(g);g.connect(audioCtx.destination);src.start(at);src.stop(at+duration);
+      }
+      for(let b=0;b<16;b++){
+        const at=t+b*beat;
+        if(b%4===0||b%4===2)kick(at);
+        if(b%4===1||b%4===3)noiseHit(at,.075,.16);
+        noiseHit(at,.018,.045);
+        if(b%2===1)tone([110,110,130.81,98][Math.floor(b/4)]||110,at,.22,.025,'sawtooth');
+      }
     }else{
       [261.63,329.63,392,493.88].forEach((hz,i)=>tone(hz,t+i*.12,3.6,.018,'sine'));
       [196,246.94,293.66].forEach((hz,i)=>tone(hz,t+1.2+i*.15,3.1,.012,'triangle'));

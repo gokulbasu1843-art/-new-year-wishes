@@ -169,9 +169,13 @@
     #regional-music .music-option{padding:12px 22px;border:1px solid #ffffff38;border-radius:16px;background:linear-gradient(145deg,#ffffff24,#ffffff08);color:#fff;font:700 .95rem inherit;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px #0003,inset 0 1px #ffffff28;transition:transform .22s,border-color .22s,background .22s}
     #regional-music .music-option:hover{transform:translateY(-3px);border-color:#ffd778aa;background:linear-gradient(145deg,#ffffff35,#ffffff12)}
     #regional-music .music-option.active{border-color:#ffd778;background:linear-gradient(145deg,#ffd77845,#a78bfa35);box-shadow:0 0 22px #ffd77825,inset 0 1px #ffffff35}
-    #regional-music .music-screen{position:relative;width:min(100%,980px);margin:18px auto 0;margin-bottom:18px;aspect-ratio:16/9;overflow:hidden;background:transparent;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0;clip-path:none;-webkit-mask-image:none;mask-image:none}
-    #regional-music .music-screen:after{content:"";position:absolute;left:0;right:0;top:100%;height:34%;pointer-events:none;background:linear-gradient(to bottom,rgba(8,9,20,.08),rgba(8,9,20,.82)),url("https://new-year-music-api.onrender.com/");opacity:0;display:none}
-    #regional-music .music-screen{margin-bottom:18px}
+    #regional-music .music-screen{position:relative;width:min(100%,1100px);margin:20px auto 0;aspect-ratio:16/9;max-height:72vh;overflow:hidden;background:#03040a;border:0!important;outline:none!important;box-shadow:0 18px 55px rgba(0,0,0,.34)!important;border-radius:14px;clip-path:none;-webkit-mask-image:none;mask-image:none;isolation:isolate}
+    #regional-music .music-screen:before{content:"";position:absolute;inset:-2px;z-index:-1;background:radial-gradient(ellipse at 50% 100%,rgba(124,58,237,.22),transparent 65%);pointer-events:none}
+    #regional-music .music-screen:after{display:none!important;content:none!important}
+    #regional-music .music-screen:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;margin:0;border-radius:0;background:#000}
+    #regional-music .music-screen:fullscreen iframe{width:100%;height:100%}
+    #regional-music .screen-tools{display:flex;justify-content:flex-end;gap:8px;width:min(100%,1100px);margin:10px auto 0}
+    #regional-music .screen-tools button{padding:9px 14px;font-size:.82rem}
     #regional-music .music-visualizer{height:74px;display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;margin:8px auto 16px;padding:8px 12px;border-radius:18px;background:linear-gradient(90deg,#a855f722,#06b6d422,#f43f5e22);box-shadow:inset 0 0 28px #8b5cf633}
     #regional-music .music-visualizer i{display:block;width:clamp(3px,1vw,8px);height:18%;border-radius:99px;background:linear-gradient(0deg,#22d3ee,#8b5cf6,#fb7185,#facc15);box-shadow:0 0 12px #a78bfa99;animation:musicDance .72s ease-in-out infinite alternate;transform-origin:center}
     #regional-music .music-visualizer i:nth-child(3n){animation-duration:.48s}
@@ -188,10 +192,21 @@
   document.head.append(musicStageStyle);
   const regionalMusic=document.createElement('section');
   regionalMusic.id='regional-music';
-  regionalMusic.innerHTML='<h2 class="section-title">Music Zone 🎧</h2><p class="section-sub">Enjoy a random mix of songs in different languages.</p><div class="card"><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin:18px 0">🎵 Tap Play Random Music to start</div><div class="music-visualizer paused" id="musicVisualizer" aria-label="Colorful animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen"><iframe id="randomMusicFrame" title="Random music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions" style="justify-content:center;margin-top:22px"><button class="btn" id="startRandomMusic">▶ Play Random Music</button><button class="btn secondary" id="nextRandomMusic">🔀 Next Song</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:14px 0 0">Songs are selected randomly. Playback depends on YouTube video availability and embedding permissions.</p></div>';
+  regionalMusic.innerHTML='<h2 class="section-title">Music Zone 🎧</h2><p class="section-sub">Enjoy a random mix of songs in different languages.</p><div class="card"><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin:18px 0">🎵 Tap Play Random Music to start</div><div class="music-visualizer paused" id="musicVisualizer" aria-label="Colorful animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen" id="musicScreen"><iframe id="randomMusicFrame" title="Random music player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="screen-tools"><button class="btn secondary" id="musicFullscreen" type="button">⛶ Full screen</button></div><div class="actions" style="justify-content:center;margin-top:16px"><button class="btn" id="startRandomMusic">▶ Play Random Music</button><button class="btn secondary" id="nextRandomMusic">🔀 Next Song</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:14px 0 0">Songs are selected randomly. Playback depends on YouTube video availability and embedding permissions.</p></div>';
   document.querySelector('.hero .countdown').after(regionalMusic);
   const musicVisualizer=document.getElementById('musicVisualizer');
   const musicFrame=document.getElementById('randomMusicFrame');
+  const musicScreen=document.getElementById('musicScreen');
+  document.getElementById('musicFullscreen').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else if(musicScreen.requestFullscreen)await musicScreen.requestFullscreen();
+      else if(musicFrame.requestFullscreen)await musicFrame.requestFullscreen();
+    }catch(error){document.getElementById('randomMusicLabel').textContent='Fullscreen is not available in this browser.';}
+  };
+  document.addEventListener('fullscreenchange',()=>{
+    document.getElementById('musicFullscreen').textContent=document.fullscreenElement?'✕ Exit full screen':'⛶ Full screen';
+  });
   const MUSIC_API='https://new-year-music-api.onrender.com/api/random-music';
   let randomStarted=false,currentVideos=[],currentVideoIndex=-1,loadingMusic=false;
   async function loadRandomVideos(){

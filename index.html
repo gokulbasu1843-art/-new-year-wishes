@@ -227,13 +227,16 @@
     if(youtubeReady&&youtubePlayer){
       youtubePlayer.loadVideoById({videoId:button.dataset.video,startSeconds:0});
     }else{
+      // Load the standard YouTube embed immediately; the IFrame API is optional.
       const frame=document.getElementById('randomMusicFrame');
       frame.src=embedUrl;
+      musicVisualizer.classList.remove('paused');
+      document.getElementById('randomMusicLabel').textContent='🎵 Loading: '+button.dataset.title;
       setTimeout(()=>{
-        if(!youtubeReady&&selectedMusicButton===button){
-          document.getElementById('randomMusicLabel').textContent='If the player stays blank, this video may not allow embedding. Choose another song.';
+        if(selectedMusicButton===button&&!youtubeReady){
+          document.getElementById('randomMusicLabel').textContent='If the screen stays blank, this YouTube video may not allow embedding. Try another language.';
         }
-      },9000);
+      },12000);
     }
   }
   musicButtons.forEach(button=>button.addEventListener('click',()=>playSelectedMusic(button)));

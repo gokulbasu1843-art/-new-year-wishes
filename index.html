@@ -179,7 +179,7 @@
     #regional-music .music-visualizer i:nth-child(5n){animation-delay:-.4s}
     #regional-music .music-visualizer.paused i{animation-play-state:paused}
     @keyframes musicDance{0%{height:12%;filter:hue-rotate(0deg);opacity:.65}50%{height:92%;opacity:1}100%{height:28%;filter:hue-rotate(100deg);opacity:.8}}
-    #regional-music iframe{position:absolute;inset:0;width:100%;height:100%;border:0!important;outline:none!important;box-shadow:none!important;background:transparent;border-radius:0!important;display:block;-webkit-box-reflect:below 0 linear-gradient(to bottom,rgba(8,9,20,0) 0%,rgba(8,9,20,.18) 45%,rgba(8,9,20,.96) 100%)}
+    #regional-music iframe{position:absolute;inset:0;width:100%;height:100%;border:0!important;outline:none!important;box-shadow:none!important;background:transparent;border-radius:0!important;display:block;-webkit-mask-image:radial-gradient(ellipse 88% 88% at center,#000 62%,rgba(0,0,0,.82) 78%,transparent 100%);mask-image:radial-gradient(ellipse 88% 88% at center,#000 62%,rgba(0,0,0,.82) 78%,transparent 100%);-webkit-box-reflect:below 0 linear-gradient(to bottom,rgba(8,9,20,0) 0%,rgba(8,9,20,.18) 45%,rgba(8,9,20,.96) 100%)}
     #regional-music .actions{justify-content:center;margin-top:16px}
     @keyframes musicWaves{to{transform:rotate(360deg)}}
     @media(max-width:600px){#regional-music{padding:48px 14px}#regional-music .card{padding:14px}#regional-music .music-search{flex-direction:column}}

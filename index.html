@@ -186,34 +186,61 @@
   document.head.append(musicStageStyle);
   const regionalMusic=document.createElement('section');
   regionalMusic.id='regional-music';
-  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Play music in any language. Paste a YouTube song or video link below.</p><div class="card"><div class="music-search"><input id="musicUrlInput" class="input" type="url" placeholder="Paste YouTube music link or video ID"><button class="btn" id="playMusicUrl">▶ Play</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin:18px 0">🎵 Paste a YouTube link to start</div><div class="music-visualizer paused" id="musicVisualizer" aria-label="Colorful animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:14px 0 0">Any language is supported when the YouTube video allows embedding. Use the YouTube Share link.</p></div>';
+  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Enjoy a random mix of songs in different languages.</p><div class="card"><div class="actions" style="justify-content:center"><button class="btn" id="startRandomMusic">▶ Play Random Music</button><button class="btn secondary" id="nextRandomMusic">🔀 Next Song</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin:18px 0">🎵 Tap Play Random Music to start</div><div class="music-visualizer paused" id="musicVisualizer" aria-label="Colorful animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen"><iframe id="randomMusicFrame" title="Random music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:14px 0 0">Songs are selected randomly. Playback depends on YouTube video availability and embedding permissions.</p></div>';
   document.querySelector('.hero .countdown').after(regionalMusic);
   const musicVisualizer=document.getElementById('musicVisualizer');
   const musicFrame=document.getElementById('randomMusicFrame');
-  function extractYouTubeId(value){
-    const input=value.trim();
-    if(/^[a-zA-Z0-9_-]{11}$/.test(input))return input;
-    try{
-      const url=new URL(input);
-      if(url.hostname.includes('youtu.be'))return url.pathname.split('/').filter(Boolean)[0]||null;
-      if(url.hostname.includes('youtube.com')){
-        if(url.pathname==='/watch')return url.searchParams.get('v');
-        const parts=url.pathname.split('/').filter(Boolean);
-        if(['embed','shorts','live'].includes(parts[0]))return parts[1]||null;
-      }
-    }catch(e){}
-    return null;
-  }
-  document.getElementById('playMusicUrl').onclick=()=>{
-    const id=extractYouTubeId(document.getElementById('musicUrlInput').value);
-    const label=document.getElementById('randomMusicLabel');
-    if(!id){label.textContent='⚠️ Please paste a valid YouTube video link or 11-character video ID.';return}
-    if(!customAudio.paused)customAudio.pause();
-    label.textContent='🎵 Loading your selected song…';
+  const randomTracks=[
+    {id:'cnkbxfQ7lrI',name:'Hindi music'},
+    {id:'a3mQuqcDyxo',name:'Assamese music'},
+    {id:'fAmYniAlWE0',name:'Bodo music'},
+    {id:'HnnMo5dMdgs',name:'Adivasi music'},
+    {id:'gJkpd5EwI2I',name:'Bengali music'},
+    {id:'FDGuMFt2MF0',name:'DJ music'}
+  ];
+  let lastRandomTrack=-1,randomPlayer=null,randomStarted=false;
+  function chooseRandomTrack(){
+    let index;
+    do{index=Math.floor(Math.random()*randomTracks.length)}while(randomTracks.length>1&&index===lastRandomTrack);
+    lastRandomTrack=index;
+    const track=randomTracks[index];
+    document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+track.name;
     musicVisualizer.classList.remove('paused');
-    musicFrame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+    if(randomPlayer&&typeof randomPlayer.loadVideoById==='function')randomPlayer.loadVideoById(track.id);
+    else musicFrame.src='https://www.youtube-nocookie.com/embed/'+track.id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+  }
+  function startRandomMusic(){
+    if(!randomStarted){
+      randomStarted=true;
+      chooseRandomTrack();
+    }else chooseRandomTrack();
+  }
+  document.getElementById('startRandomMusic').onclick=startRandomMusic;
+  document.getElementById('nextRandomMusic').onclick=startRandomMusic;
+  musicFrame.addEventListener('load',()=>{if(randomStarted)document.getElementById('randomMusicLabel').textContent='🎧 Loading selected random song…'});
+  const randomYtApi=document.createElement('script');
+  randomYtApi.src='https://www.youtube.com/iframe_api';
+  document.head.append(randomYtApi);
+  const previousYtReady=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){
+    if(typeof previousYtReady==='function')previousYtReady();
+    randomPlayer=new YT.Player('randomMusicFrame',{
+      host:'https://www.youtube-nocookie.com',
+      playerVars:{playsinline:1,rel:0,enablejsapi:1,origin:location.origin},
+      events:{
+        onReady:()=>{if(randomStarted)chooseRandomTrack()},
+        onStateChange:event=>{
+          if(event.data===YT.PlayerState.PLAYING)musicVisualizer.classList.remove('paused');
+          else if([YT.PlayerState.PAUSED,YT.PlayerState.ENDED,YT.PlayerState.CUED].includes(event.data))musicVisualizer.classList.add('paused');
+          if(event.data===YT.PlayerState.ENDED)chooseRandomTrack();
+        },
+        onError:()=>{
+          musicVisualizer.classList.add('paused');
+          document.getElementById('randomMusicLabel').textContent='⚠️ This song is unavailable. Tap Next Song to try another.';
+        }
+      }
+    });
   };
-  musicFrame.addEventListener('load',()=>{if(musicFrame.src&&musicFrame.src.includes('/embed/'))document.getElementById('randomMusicLabel').textContent='🎧 Player ready — press Play inside the video if needed.'});
 
 
   // Optional personal audio track: visitors can play their own MP3/M4A locally.

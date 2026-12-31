@@ -10,7 +10,13 @@ app.use(cors({ origin: allowedOrigin }));
 app.get("/api/random-music", async (req, res) => {
   if (!API_KEY) return res.status(503).json({ error: "YouTube API key is not configured." });
   try {
-    const queries = ["music official video", "popular songs music video", "new songs", "world music songs", "live music"];
+    const queries = [
+      "popular music official video -kids -children -nursery -rhymes -cartoon -baby",
+      "popular songs music video -kids -children -nursery -rhymes -cartoon -baby",
+      "new songs official video -kids -children -nursery -rhymes -cartoon -baby",
+      "world music songs official -kids -children -nursery -rhymes -cartoon -baby",
+      "live music official video -kids -children -nursery -rhymes -cartoon -baby"
+    ];
     const q = queries[Math.floor(Math.random() * queries.length)];
     const url = new URL("https://www.googleapis.com/youtube/v3/search");
     url.search = new URLSearchParams({

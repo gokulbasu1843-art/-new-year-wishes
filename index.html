@@ -168,8 +168,8 @@
     #regional-music:before,#regional-music:after{content:"";position:absolute;z-index:-1;inset:-30%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 38px,#a78bfa18 40px 42px,transparent 44px 82px);animation:musicWaves 22s linear infinite}
     #regional-music:after{background:repeating-linear-gradient(115deg,transparent 0 34px,#60a5fa12 36px 38px,transparent 40px 76px);animation-duration:15s;animation-direction:reverse}
     #regional-music .section-title,#regional-music .section-sub{position:relative;text-shadow:0 2px 18px #0009}
-    #regional-music .card{width:min(1180px,100%);max-width:1180px!important;margin:24px auto!important;padding:clamp(16px,3vw,34px);background:#080914b8;border:1px solid #ffffff35;box-shadow:0 25px 90px #0008;backdrop-filter:blur(18px)}
-    #regional-music iframe{border-radius:16px}
+    #regional-music .card{width:100%;max-width:none!important;margin:24px auto!important;padding:clamp(16px,3vw,34px);background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+    #regional-music iframe{border:0;border-radius:0} #regional-music .card{border-radius:0}
     #regional-music #randomMusicLabel{font-size:clamp(1rem,2vw,1.35rem);letter-spacing:.5px}
     #regional-music .actions .btn{min-width:190px}
     @keyframes musicWaves{to{transform:rotate(360deg)}}

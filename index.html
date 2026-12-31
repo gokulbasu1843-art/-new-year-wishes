@@ -184,19 +184,21 @@
   document.head.append(musicStageStyle);
   const regionalMusic=document.createElement('section');
   regionalMusic.id='regional-music';
-  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose a language or music style to start listening.</p><div class="card"><div class="music-options" id="musicOptions"><button class="music-option" data-query="English songs">🌍 English</button><button class="music-option" data-query="Hindi songs">🇮🇳 Hindi</button><button class="music-option" data-query="Assamese songs">🌿 Assamese</button><button class="music-option" data-query="Bodo songs">🪘 Bodo</button><button class="music-option" data-query="Adivasi songs">🎶 Adivasi</button><button class="music-option" data-query="Bengali songs">🎵 Bengali</button><button class="music-option" data-query="Punjabi songs">🥁 Punjabi</button><button class="music-option" data-query="Tamil songs">🎼 Tamil</button><button class="music-option" data-query="Telugu songs">🎤 Telugu</button><button class="music-option" data-query="Malayalam songs">🎧 Malayalam</button><button class="music-option" data-query="Kannada songs">🎹 Kannada</button><button class="music-option" data-query="Marathi songs">🎻 Marathi</button><button class="music-option" data-query="Gujarati songs">🪕 Gujarati</button><button class="music-option" data-query="Nepali songs">🏔️ Nepali</button><button class="music-option" data-query="Urdu songs">🌙 Urdu</button><button class="music-option" data-query="Spanish songs">💃 Spanish</button><button class="music-option" data-query="Korean songs">✨ Korean</button><button class="music-option" data-query="Japanese songs">🌸 Japanese</button><button class="music-option" data-query="DJ dance party mix">🔥 DJ Beat</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin-bottom:12px">🎵 Choose your music</div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions"><button class="btn secondary" id="nextRandomMusic">🔀 Surprise me</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:12px 0 0">Music plays here through YouTube. Availability and ads depend on YouTube.</p></div>';
+  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose a language or music style to start listening.</p><div class="card"><div class="music-options" id="musicOptions"><button class="music-option" data-video="EQ8qW_HStXQ" data-title="Hindi Hits">🇮🇳 Hindi</button><button class="music-option" data-video="a3mQuqcDyxo" data-title="Assamese Hits">🌿 Assamese</button><button class="music-option" data-video="fAmYniAlWE0" data-title="Bodo Music">🪘 Bodo</button><button class="music-option" data-video="VeiLc4DCDns" data-title="Adivasi Song">🎶 Adivasi</button><button class="music-option" data-video="Vwv0ClR88LE" data-title="Bengali Hits">🎵 Bengali</button><button class="music-option" data-video="tRqDEv5xXY4" data-title="DJ Party Mix">🔥 DJ Beat</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin-bottom:12px">🎵 Choose your music</div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions"><button class="btn secondary" id="nextRandomMusic">🔀 Surprise me</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:12px 0 0">Music plays here through YouTube. Availability and ads depend on YouTube.</p></div>';
   musicBox.after(regionalMusic);
-  const musicTypes=['English songs','Hindi songs','Assamese songs','Bodo songs','Adivasi songs','Bengali songs','Punjabi songs','Tamil songs','Telugu songs','Malayalam songs','Kannada songs','Marathi songs','Gujarati songs','Nepali songs','Urdu songs','Spanish songs','Korean songs','Japanese songs','DJ dance party mix'];
-  function playSelectedMusic(query,button){
-    document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+query;
-    document.getElementById('randomMusicFrame').src='https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(query)+'&autoplay=1';
-    document.querySelectorAll('#musicOptions .music-option').forEach(x=>x.classList.toggle('active',x===button));
+  const musicButtons=Array.from(document.querySelectorAll('#musicOptions .music-option'));
+  function playSelectedMusic(button){
+    if(!button)return;
+    const videoId=button.dataset.video;
+    document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+button.dataset.title;
+    document.getElementById('randomMusicFrame').src='https://www.youtube.com/embed/'+videoId+'?autoplay=1&playsinline=1&rel=0';
+    musicButtons.forEach(x=>x.classList.toggle('active',x===button));
   }
-  document.querySelectorAll('#musicOptions .music-option').forEach(button=>button.addEventListener('click',()=>playSelectedMusic(button.dataset.query,button)));
+  musicButtons.forEach(button=>button.addEventListener('click',()=>playSelectedMusic(button)));
   document.getElementById('nextRandomMusic').addEventListener('click',()=>{
-    const query=musicTypes[Math.floor(Math.random()*musicTypes.length)];
-    const button=Array.from(document.querySelectorAll('#musicOptions .music-option')).find(x=>x.dataset.query===query);
-    playSelectedMusic(query,button);
+    const choices=musicButtons.filter(x=>!x.classList.contains('active'));
+    const next=choices[Math.floor(Math.random()*choices.length)]||musicButtons[0];
+    playSelectedMusic(next);
   });
 
   // Optional personal audio track: visitors can play their own MP3/M4A locally.

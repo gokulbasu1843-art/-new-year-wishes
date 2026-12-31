@@ -116,5 +116,40 @@
   document.getElementById('celebrate').onclick=()=>{for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.45)),i*180)};
   let last=0;function animate(t){ctx.clearRect(0,0,W,H);if(t-last>1250){burst();last=t}particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.life--;ctx.globalAlpha=p.life/65;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(animate)}requestAnimationFrame(animate);
 </script>
+
+<style>
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 45%,#38205f,#080914 65%);transition:opacity .8s,visibility .8s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{padding:25px}.intro-kicker{letter-spacing:5px;color:#ffd778;font-size:.8rem}.intro-year{font-size:clamp(5rem,20vw,12rem);font-weight:950;line-height:1;margin:14px 0;background:linear-gradient(130deg,#fff2bd,#ffd778,#c4b5fd,#93c5fd);color:transparent;background-clip:text;text-shadow:0 0 50px #a78bfa55;animation:yearPop 1.5s both}.intro-inner p{color:#d6d2e8}.intro-inner button{margin-top:14px}
+@keyframes yearPop{from{transform:scale(.45) rotate(-8deg);opacity:0}to{transform:scale(1);opacity:1}}
+.funbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.gift-area{text-align:center}.gift{font-size:5.5rem;border:0;background:transparent;cursor:pointer;filter:drop-shadow(0 0 20px #d9a8ff77);transition:transform .25s}.gift:hover{transform:translateY(-8px) rotate(-8deg)}.secret{display:none;margin:15px auto 0;max-width:560px}.secret.show{display:block;animation:yearPop .5s both}
+.photo-preview{display:none;max-width:100%;max-height:280px;border-radius:16px;margin:18px auto;object-fit:contain}.photo-preview.show{display:block}
+</style>
+<div id="intro"><div class="intro-inner"><div class="intro-kicker">A NEW CHAPTER BEGINS</div><div class="intro-year">2027</div><p>Ready for a little midnight magic?</p><button class="btn" id="enter">Enter the celebration ✨</button></div></div>
+<script>
+(function(){
+  const enter=document.getElementById('enter'),intro=document.getElementById('intro');
+  enter.addEventListener('click',()=>{intro.classList.add('hide');for(let i=0;i<7;i++)setTimeout(()=>document.getElementById('celebrate').click(),i*220)});
+  setTimeout(()=>intro.classList.add('hide'),6500);
+  const section=document.createElement('section');section.id='surprise';
+  section.innerHTML='<h2 class="section-title">A little surprise for you 🎁</h2><p class="section-sub">Tap the gift. Your 2027 message is waiting inside.</p><div class="card gift-area"><button class="gift" id="openGift" aria-label="Open surprise gift">🎁</button><div class="result secret" id="secretWish"><h3>✨ Your surprise wish ✨</h3><p>May 2027 surprise you with opportunities you never expected, happiness you truly deserve, and courage to make your biggest dreams real. Keep shining!</p><button class="btn secondary" id="shareSecret">Share this surprise</button></div></div>';
+  document.getElementById('wishes').after(section);
+  document.getElementById('openGift').onclick=()=>{document.getElementById('secretWish').classList.add('show');document.getElementById('openGift').textContent='🎉';for(let i=0;i<3;i++)setTimeout(()=>document.getElementById('celebrate').click(),i*300)};
+  document.getElementById('shareSecret').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('✨ My surprise wish for you in 2027: May this year bring unexpected opportunities, deserved happiness and courage to make your biggest dreams real. Happy New Year! 🎉'),'_blank');
+  const photo=document.createElement('section');photo.id='photo-greeting';
+  photo.innerHTML='<h2 class="section-title">Create a photo greeting 📸</h2><p class="section-sub">Choose a photo and make a shareable New Year card.</p><div class="card generator"><label for="photoFile">Select your photo</label><input class="input" style="margin:12px 0" id="photoFile" type="file" accept="image/*"><input class="input" id="photoName" maxlength="40" placeholder="Your name (optional)"><img id="photoPreview" class="photo-preview" alt="Greeting photo preview"><div class="actions"><button class="btn" id="makePhoto">Create greeting image</button><button class="btn secondary" id="downloadPhoto" disabled>Download PNG</button></div><p style="color:var(--muted);font-size:.85rem">Your photo stays in your browser; it is not uploaded.</p><canvas id="greetingCanvas" width="1080" height="1350" hidden></canvas></div>';
+  section.after(photo);
+  let selected=null;
+  document.getElementById('photoFile').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{selected=new Image();selected.onload=()=>{const p=document.getElementById('photoPreview');p.src=reader.result;p.classList.add('show')};selected.src=reader.result};reader.readAsDataURL(file)};
+  document.getElementById('makePhoto').onclick=()=>{if(!selected){alert('Please choose a photo first.');return}const c=document.getElementById('greetingCanvas'),x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle='#090b1d';x.fillRect(0,0,w,h);const scale=Math.max(w/selected.width,900/selected.height),iw=selected.width*scale,ih=selected.height*scale;x.save();x.beginPath();x.roundRect(65,65,950,900,35);x.clip();x.drawImage(selected,(w-iw)/2,65+(900-ih)/2,iw,ih);x.restore();const g=x.createLinearGradient(0,900,0,h);g.addColorStop(0,'#17102b');g.addColorStop(1,'#080914');x.fillStyle=g;x.fillRect(0,965,w,385);x.textAlign='center';x.fillStyle='#ffd778';x.font='bold 54px system-ui';x.fillText('HAPPY NEW YEAR',w/2,1060);x.fillStyle='#fff';x.font='bold 110px system-ui';x.fillText('2027',w/2,1180);const n=document.getElementById('photoName').value.trim();x.fillStyle='#d8d4e8';x.font='36px system-ui';x.fillText(n?'With love, '+n:'Wishing you joy, hope & happiness',w/2,1260);const b=document.getElementById('downloadPhoto');b.disabled=false;b.onclick=()=>{const a=document.createElement('a');a.download='new-year-greeting-2027.png';a.href=c.toDataURL('image/png');a.click()}};
+  // Optional celebration sound generated locally with Web Audio; starts only after a user tap.
+  const sound=document.createElement('button');sound.className='btn secondary';sound.id='soundToggle';sound.textContent='🔔 Celebration sound: OFF';document.querySelector('.hero .countdown').after(sound);
+  let audioCtx=null,soundOn=false,timer=null;
+  function chime(){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();[523.25,659.25,783.99].forEach((hz,i)=>{const o=audioCtx.createOscillator(),gain=audioCtx.createGain();o.type='sine';o.frequency.value=hz;gain.gain.setValueAtTime(.0001,audioCtx.currentTime+i*.16);gain.gain.exponentialRampToValueAtTime(.08,audioCtx.currentTime+i*.16+.03);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+i*.16+.5);o.connect(gain);gain.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.16);o.stop(audioCtx.currentTime+i*.16+.55)})}catch(e){}}
+  sound.onclick=()=>{soundOn=!soundOn;sound.textContent='🔔 Celebration sound: '+(soundOn?'ON':'OFF');if(soundOn){chime();timer=setInterval(chime,4200)}else clearInterval(timer)};
+})();
+</script>
+
 </body>
 </html>

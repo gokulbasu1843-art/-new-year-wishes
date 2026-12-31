@@ -160,7 +160,7 @@
   const musicStageStyle=document.createElement('style');
   musicStageStyle.textContent=`
     #regional-music{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:65px max(4vw,18px);overflow:hidden;isolation:isolate;background:#080914}
-    #regional-music:before,#regional-music:after{content:none}
+    #regional-music:before,#regional-music:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:repeating-linear-gradient(125deg,transparent 0 42px,rgba(167,139,250,.07) 43px 45px,transparent 46px 92px),radial-gradient(ellipse at 18% 35%,rgba(88,28,135,.22),transparent 48%),radial-gradient(ellipse at 85% 68%,rgba(14,116,144,.18),transparent 48%);animation:none}
     #regional-music:after{background:repeating-linear-gradient(115deg,transparent 0 34px,#60a5fa12 36px 38px,transparent 40px 76px);animation-duration:15s;animation-direction:reverse}
     #regional-music .section-title,#regional-music .section-sub{position:relative;text-shadow:none}
     #regional-music .card{width:100%;max-width:none!important;margin:24px auto!important;padding:clamp(16px,3vw,34px);background:transparent;border:0;box-shadow:none;backdrop-filter:none;border-radius:0}
@@ -169,7 +169,7 @@
     #regional-music .music-option{padding:12px 22px;border:1px solid #ffffff38;border-radius:16px;background:linear-gradient(145deg,#ffffff24,#ffffff08);color:#fff;font:700 .95rem inherit;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px #0003,inset 0 1px #ffffff28;transition:transform .22s,border-color .22s,background .22s}
     #regional-music .music-option:hover{transform:translateY(-3px);border-color:#ffd778aa;background:linear-gradient(145deg,#ffffff35,#ffffff12)}
     #regional-music .music-option.active{border-color:#ffd778;background:linear-gradient(145deg,#ffd77845,#a78bfa35);box-shadow:0 0 22px #ffd77825,inset 0 1px #ffffff35}
-    #regional-music .music-screen{position:relative;width:min(100%,980px);margin:18px auto 0;margin-bottom:clamp(180px,56vw,560px);aspect-ratio:16/9;overflow:visible;background:transparent;border:0!important;outline:0;box-shadow:none!important;border-radius:0;clip-path:none;-webkit-mask-image:none;mask-image:none}
+    #regional-music .music-screen{position:relative;width:min(100%,980px);margin:18px auto 0;margin-bottom:clamp(180px,56vw,560px);aspect-ratio:16/9;overflow:visible;background:transparent;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0;clip-path:none;-webkit-mask-image:none;mask-image:none}
     #regional-music .music-screen:after{content:"";position:absolute;left:0;right:0;top:100%;height:34%;pointer-events:none;background:linear-gradient(to bottom,rgba(8,9,20,.08),rgba(8,9,20,.82)),url("https://new-year-music-api.onrender.com/");opacity:0;display:none}
     #regional-music .music-screen{margin-bottom:clamp(180px,56vw,560px)}
     #regional-music .music-visualizer{height:74px;display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;margin:8px auto 16px;padding:8px 12px;border-radius:18px;background:linear-gradient(90deg,#a855f722,#06b6d422,#f43f5e22);box-shadow:inset 0 0 28px #8b5cf633}
@@ -179,7 +179,7 @@
     #regional-music .music-visualizer i:nth-child(5n){animation-delay:-.4s}
     #regional-music .music-visualizer.paused i{animation-play-state:paused}
     @keyframes musicDance{0%{height:12%;filter:hue-rotate(0deg);opacity:.65}50%{height:92%;opacity:1}100%{height:28%;filter:hue-rotate(100deg);opacity:.8}}
-    #regional-music iframe{position:absolute;inset:0;width:100%;height:100%;border:0!important;outline:0!important;box-shadow:none!important;background:transparent;border-radius:0!important;display:block;-webkit-box-reflect:below 0 linear-gradient(to bottom,rgba(8,9,20,0) 0%,rgba(8,9,20,.18) 45%,rgba(8,9,20,.96) 100%)}
+    #regional-music iframe{position:absolute;inset:0;width:100%;height:100%;border:0!important;outline:none!important;box-shadow:none!important;background:transparent;border-radius:0!important;display:block;-webkit-box-reflect:below 0 linear-gradient(to bottom,rgba(8,9,20,0) 0%,rgba(8,9,20,.18) 45%,rgba(8,9,20,.96) 100%)}
     #regional-music .actions{justify-content:center;margin-top:16px}
     @keyframes musicWaves{to{transform:rotate(360deg)}}
     @media(max-width:600px){#regional-music{padding:48px 14px}#regional-music .card{padding:14px}#regional-music .music-search{flex-direction:column}}
@@ -444,7 +444,7 @@
 /* Low-data / low-effects mode */
 *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #regional-music .music-screen:before,#regional-music .music-screen:after{display:none!important;content:none!important}
-#regional-music:before,#regional-music:after{display:none!important;content:none!important}
+#regional-music:before,#regional-music:after{display:block!important;content:""!important}
 #regional-music .music-visualizer i{box-shadow:none!important}
 </style>
 </body>

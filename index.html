@@ -42,7 +42,7 @@
 <body>
 <canvas id="sky"></canvas>
 <div class="wrap">
-  <nav><div class="brand">✨ NEW YEAR <span>WISHES</span></div><div><a href="#wishes">Wishes</a><a href="#create">Create yours</a></div></nav>
+  <nav><div class="brand">✨ NEW YEAR <span>WISHES</span></div><div><a href="#surprise">Surprise</a><a href="#create">Create yours</a></div></nav>
   <main>
     <div class="hero">
       <div class="eyebrow">A fresh beginning • 2027</div>
@@ -123,7 +123,7 @@
   setTimeout(()=>intro.classList.add('hide'),6500);
   const section=document.createElement('section');section.id='surprise';
   section.innerHTML='<h2 class="section-title">A little surprise for you 🎁</h2><p class="section-sub">Tap the gift. Your 2027 message is waiting inside.</p><div class="card gift-area"><button class="gift" id="openGift" aria-label="Open surprise gift">🎁</button><div class="result secret" id="secretWish"><h3>✨ Your surprise wish ✨</h3><p>May 2027 surprise you with opportunities you never expected, happiness you truly deserve, and courage to make your biggest dreams real. Keep shining!</p><button class="btn secondary" id="shareSecret">Share this surprise</button></div></div>';
-  document.getElementById('wishes').after(section);
+  document.getElementById('create').after(section);
   document.getElementById('openGift').onclick=()=>{document.getElementById('secretWish').classList.add('show');document.getElementById('openGift').textContent='🎉';for(let i=0;i<3;i++)setTimeout(()=>document.getElementById('celebrate').click(),i*300)};
   document.getElementById('shareSecret').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('✨ My surprise wish for you in 2027: May this year bring unexpected opportunities, deserved happiness and courage to make your biggest dreams real. Happy New Year! 🎉'),'_blank');
   const photo=document.createElement('section');photo.id='photo-greeting';
@@ -137,6 +137,40 @@
   let audioCtx=null,soundOn=false,timer=null;
   function chime(){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();[523.25,659.25,783.99].forEach((hz,i)=>{const o=audioCtx.createOscillator(),gain=audioCtx.createGain();o.type='sine';o.frequency.value=hz;gain.gain.setValueAtTime(.0001,audioCtx.currentTime+i*.16);gain.gain.exponentialRampToValueAtTime(.08,audioCtx.currentTime+i*.16+.03);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+i*.16+.5);o.connect(gain);gain.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.16);o.stop(audioCtx.currentTime+i*.16+.55)})}catch(e){}}
   sound.onclick=()=>{soundOn=!soundOn;sound.textContent='🔔 Celebration sound: '+(soundOn?'ON':'OFF');if(soundOn){chime();timer=setInterval(chime,4200)}else clearInterval(timer)};
+})();
+</script>
+
+
+<style>
+  .extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .goal-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff14;color:var(--text)}
+  .goal-row input{width:19px;height:19px;accent-color:#a78bfa}
+  .progress-track{height:9px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:14px 0}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#a78bfa,#ffd778);transition:width .3s}
+  .quote{font-size:1.25rem;line-height:1.7;color:#fff}
+  .topbtn{position:fixed;right:18px;bottom:18px;z-index:8;border:1px solid #ffffff35;background:#17152c;color:#fff;border-radius:50%;width:46px;height:46px;font-size:1.2rem;cursor:pointer;box-shadow:0 8px 25px #0005}
+  .mini-label{color:var(--gold);font-size:.75rem;letter-spacing:2px;text-transform:uppercase}
+  @media(max-width:700px){.extra-grid{grid-template-columns:1fr}nav{gap:10px}nav a{margin-left:8px}}
+</style>
+<script>
+(function(){
+  const host=document.querySelector('#photo-greeting');
+  if(!host)return;
+  const extra=document.createElement('section');
+  extra.id='new-year-goals';
+  extra.innerHTML='<h2 class="section-title">Your 2027 fresh-start list 🚀</h2><p class="section-sub">Choose a few promises to yourself. Your progress is saved on this device.</p><div class="extra-grid"><div class="card"><div class="mini-label">My resolutions</div><div id="goalList"></div><div class="progress-track"><div class="progress-fill" id="goalProgress"></div></div><p id="goalCount" style="color:var(--muted)">0 of 6 completed</p><div class="formrow"><input class="input" id="customGoal" maxlength="70" placeholder="Add your own goal"><button class="btn" id="addGoal">Add</button></div></div><div class="card"><div class="mini-label">A thought for the new year</div><p class="quote" id="quoteText">A new year is a new page. Fill it with courage, kindness and effort.</p><button class="btn secondary" id="newQuote">Another thought ↻</button><div style="height:15px"></div><div class="mini-label">Share the good vibes</div><p style="color:var(--muted);line-height:1.6">Send this celebration page to friends and invite them to make a personal greeting.</p><button class="btn" id="sharePage">Share this website ↗</button></div></div>';
+  host.after(extra);
+  let goals=JSON.parse(localStorage.getItem('ny2027-goals')||'null')||[
+    {t:'Take care of my health',d:false},{t:'Learn a useful new skill',d:false},{t:'Spend time with family',d:false},{t:'Save money regularly',d:false},{t:'Be kind and help others',d:false},{t:'Work towards my biggest dream',d:false}
+  ];
+  const list=document.getElementById('goalList');
+  function draw(){list.innerHTML='';goals.forEach((g,i)=>{const row=document.createElement('label');row.className='goal-row';const box=document.createElement('input');box.type='checkbox';box.checked=g.d;box.onchange=()=>{goals[i].d=box.checked;save()};const span=document.createElement('span');span.textContent=g.t;span.style.textDecoration=g.d?'line-through':'none';span.style.opacity=g.d?'.55':'1';row.append(box,span);list.append(row)});const done=goals.filter(g=>g.d).length;document.getElementById('goalCount').textContent=done+' of '+goals.length+' completed';document.getElementById('goalProgress').style.width=(goals.length?done/goals.length*100:0)+'%'}
+  function save(){localStorage.setItem('ny2027-goals',JSON.stringify(goals));draw()}draw();
+  document.getElementById('addGoal').onclick=()=>{const input=document.getElementById('customGoal'),v=input.value.trim();if(!v)return;if(goals.length>=12){alert('You can keep up to 12 goals.');return}goals.push({t:v,d:false});input.value='';save()};
+  const quotes=['A new year is a new page. Fill it with courage, kindness and effort.','Small steps every day can take you somewhere wonderful.','You do not need a perfect year. You need a year in which you keep growing.','Let your hopes be bigger than your fears.','Make room for joy, learning, and the people who matter.'];
+  document.getElementById('newQuote').onclick=()=>document.getElementById('quoteText').textContent=quotes[Math.floor(Math.random()*quotes.length)];
+  document.getElementById('sharePage').onclick=()=>{const msg='✨ Make your own New Year 2027 greeting here: '+location.href; if(navigator.share)navigator.share({title:'New Year Wishes 2027',text:msg,url:location.href}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')};
+  const top=document.createElement('button');top.className='topbtn';top.textContent='↑';top.setAttribute('aria-label','Back to top');top.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.append(top);
 })();
 </script>
 

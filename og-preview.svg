@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080914"/><stop offset=".52" stop-color="#25134b"/><stop offset="1" stop-color="#102b55"/></linearGradient><linearGradient id="gold"><stop stop-color="#fff1b8"/><stop offset=".5" stop-color="#ffd778"/><stop offset="1" stop-color="#d8b4fe"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<g fill="none" stroke-linecap="round" opacity=".9">
+<g stroke="#ff83cf" stroke-width="3"><path d="M150 170l-65-55m65 55l-10-85m10 85l65-60m-65 60l65 45m-65-45l-55 55m55-55l-5 80m-50-80h100"/><circle cx="150" cy="170" r="65" stroke-dasharray="3 14"/></g>
+<g stroke="#ffd778" stroke-width="3"><path d="M1030 150l-65-55m65 55l-10-85m10 85l65-60m-65 60l65 45m-65-45l-55 55m55-55l-5 80m-50-80h100"/><circle cx="1030" cy="150" r="65" stroke-dasharray="3 14"/></g></g>
+<text x="600" y="95" fill="#fff" font-size="42" text-anchor="middle" font-family="Georgia,serif" font-style="italic">Welcome to</text>
+<text x="600" y="270" fill="url(#gold)" font-size="170" font-weight="900" text-anchor="middle" font-family="Arial,sans-serif" filter="url(#glow)">2027</text>
+<text x="600" y="340" fill="#fff" font-size="48" text-anchor="middle" font-family="Georgia,serif" font-style="italic">Happy New Year!</text>
+<g font-family="Arial,sans-serif" text-anchor="middle" fill="#fff"><text x="600" y="415" font-size="25">✨ Fireworks  •  🎵 Music  •  📅 Calendar  •  💌 Personal Wishes</text><text x="600" y="485" font-size="28" font-weight="700">Celebrate • Create • Share Happiness</text></g>
+<rect x="110" y="530" width="980" height="64" rx="32" fill="#111329" stroke="#c5a2ff" stroke-width="2"/>
+<text x="600" y="571" fill="#fff" font-size="23" text-anchor="middle" font-family="Arial,sans-serif">gokulbasu1843-art.github.io/-new-year-wishes/</text>
+</svg>

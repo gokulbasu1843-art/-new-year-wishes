@@ -194,6 +194,28 @@
   function styleDuration(){return musicStyle.value==='ambient'?10500:styleDurationFallback()}
   function styleDurationFallback(){return musicStyle.value==='bells'?5200:8500}
   musicStyle.onchange=()=>{if(soundOn){clearInterval(timer);playMusic();timer=setInterval(playMusic,styleDuration())}};
+  // Try autoplay on page load. If the browser blocks audible autoplay,
+  // start music on the visitor's first tap or key press.
+  let musicStartupDone=false;
+  async function startMusicAfterVisit(){
+    if(musicStartupDone||soundOn||customAudio&&!customAudio.paused)return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      await audioCtx.resume();
+      if(audioCtx.state==='running'){
+        musicStartupDone=true;soundOn=true;sound.textContent='⏸ Stop music';
+        playMusic();timer=setInterval(playMusic,styleDuration());
+        document.removeEventListener('pointerdown',startMusicAfterVisit);
+        document.removeEventListener('keydown',startMusicAfterVisit);
+      }
+    }catch(e){}
+  }
+  // Browsers commonly block sound until a user gesture; this is the best
+  // supported attempt without showing a misleading autoplay guarantee.
+  window.addEventListener('load',()=>{startMusicAfterVisit();});
+  document.addEventListener('pointerdown',startMusicAfterVisit,{passive:true});
+  document.addEventListener('keydown',startMusicAfterVisit);
+  sound.addEventListener('click',()=>{if(soundOn)musicStartupDone=true;});
 })();
 </script>
 

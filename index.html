@@ -230,6 +230,19 @@
 </script>
 
 
+
+<style>
+  .calendar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+  .month-card{background:var(--panel);border:1px solid #ffffff1d;border-radius:18px;padding:17px;backdrop-filter:blur(12px)}
+  .month-card h3{text-align:center;color:var(--gold);margin:0 0 13px;font-size:1.05rem}
+  .calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+  .day-name{font-size:.68rem;color:var(--muted);font-weight:700;padding:5px 0}
+  .day{font-size:.78rem;padding:7px 0;border-radius:8px;background:#ffffff08}
+  .day.empty{background:transparent}
+  .day.new-year-day{background:var(--gold);color:#171324;font-weight:900;box-shadow:0 0 14px #ffd77866}
+  @media(max-width:760px){.calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.month-card{padding:12px}.day{font-size:.72rem;padding:6px 0}}
+  @media(max-width:420px){.calendar-grid{grid-template-columns:1fr 1fr}}
+</style>
 <style>
   .wishbox{max-width:760px;margin:auto;text-align:center}
   .wish-output{min-height:125px;display:grid;place-items:center;text-align:center;padding:24px;border-radius:20px;background:linear-gradient(135deg,#281747cc,#10294acc);border:1px solid #ffffff24;font-size:1.18rem;line-height:1.8;margin:18px 0}
@@ -259,8 +272,26 @@
  document.getElementById('copyWish').onclick=async()=>{try{await navigator.clipboard.writeText(current);const b=document.getElementById('copyWish');b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1400)}catch(e){alert('Please copy the message manually.')}};
  document.getElementById('sendWish').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(current),'_blank');
  const months=document.createElement('section');months.id='year-ahead';
- months.innerHTML='<h2 class="section-title">12 little reminders for 2027 🗓️</h2><p class="section-sub">A positive thought to carry into every month.</p><div class="month-grid">'+[['JAN','Begin bravely'],['FEB','Choose kindness'],['MAR','Keep learning'],['APR','Grow patiently'],['MAY','Stay curious'],['JUN','Celebrate progress'],['JUL','Be courageous'],['AUG','Make memories'],['SEP','Stay focused'],['OCT','Share gratitude'],['NOV','Keep believing'],['DEC','Celebrate growth']].map(x=>'<div class="month"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>';
+ months.innerHTML='<h2 class="section-title">2027 Calendar 📅</h2><p class="section-sub">Explore all 12 months of the year.</p><div class="calendar-grid" id="calendarGrid"></div>';
  section.after(months);
+ const calendarGrid=document.getElementById('calendarGrid');
+ const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ monthNames.forEach((name,month)=>{
+   const firstDay=new Date(2027,month,1).getDay();
+   const totalDays=new Date(2027,month+1,0).getDate();
+   const card=document.createElement('div');card.className='month-card';
+   const title=document.createElement('h3');title.textContent=name;
+   const days=document.createElement('div');days.className='calendar-days';
+   dayNames.forEach(day=>{const el=document.createElement('span');el.className='day-name';el.textContent=day;days.append(el)});
+   for(let blank=0;blank<firstDay;blank++){const el=document.createElement('span');el.className='day empty';days.append(el)}
+   for(let date=1;date<=totalDays;date++){
+     const el=document.createElement('span');el.className='day';el.textContent=date;
+     if(month===0&&date===1)el.classList.add('new-year-day');
+     days.append(el);
+   }
+   card.append(title,days);calendarGrid.append(card);
+ });
 })();
 </script>
 

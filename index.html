@@ -194,13 +194,47 @@
   regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose a language or music style to start listening.</p><div class="card"><div class="music-options" id="musicOptions"><button class="music-option" data-video="hY7m5jjJ9mM" data-title="Hindi Hits">🇮🇳 Hindi</button><button class="music-option" data-video="a3mQuqcDyxo" data-title="Assamese Hits">🌿 Assamese</button><button class="music-option" data-video="fAmYniAlWE0" data-title="Bodo Music">🪘 Bodo</button><button class="music-option" data-video="Io5dlrajU_A" data-title="Adivasi Song">🎶 Adivasi</button><button class="music-option" data-video="gJkpd5EwI2I" data-title="Bengali Hits">🎵 Bengali</button><button class="music-option" data-video="FDGuMFt2MF0" data-title="DJ Party Mix">🔥 DJ Beat</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin-bottom:12px">🎵 Choose your music</div><div class="music-visualizer" id="musicVisualizer" aria-label="Animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions"><button class="btn secondary" id="nextRandomMusic">🔀 Surprise me</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:12px 0 0">Music plays here through YouTube. Availability and ads depend on YouTube.</p></div>';
   musicBox.after(regionalMusic);
   const musicButtons=Array.from(document.querySelectorAll('#musicOptions .music-option'));
+  const musicFrame=document.getElementById('randomMusicFrame');
+  const musicVisualizer=document.getElementById('musicVisualizer');
+  let youtubePlayer=null,selectedMusicButton=null;
+  function setMusicPlaying(playing){
+    musicVisualizer.classList.toggle('paused',!playing);
+    if(playing){
+      document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+(selectedMusicButton?.dataset.title||'Music');
+    }
+  }
+  function onYouTubeIframeAPIReady(){
+    youtubePlayer=new YT.Player('randomMusicFrame',{
+      events:{
+        onReady:()=>{if(selectedMusicButton)youtubePlayer.loadVideoById(selectedMusicButton.dataset.video)},
+        onStateChange:event=>{
+          if(event.data===YT.PlayerState.PLAYING)setMusicPlaying(true);
+          else if([YT.PlayerState.PAUSED,YT.PlayerState.ENDED,YT.PlayerState.CUED, -1].includes(event.data))setMusicPlaying(false);
+        },
+        onError:()=>{
+          setMusicPlaying(false);
+          document.getElementById('randomMusicLabel').textContent='⚠️ This video cannot be played here. Choose another song.';
+        }
+      }
+    });
+  }
+  window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
+  const ytApi=document.createElement('script');
+  ytApi.src='https://www.youtube.com/iframe_api';
+  document.head.append(ytApi);
   function playSelectedMusic(button){
     if(!button)return;
-    const videoId=button.dataset.video;
-    document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+button.dataset.title;
-    document.getElementById('musicVisualizer').classList.remove('paused');
-    document.getElementById('randomMusicFrame').src='https://www.youtube-nocookie.com/embed/'+videoId+'?autoplay=1&playsinline=1&rel=0';
+    selectedMusicButton=button;
+    if(soundOn){soundOn=false;clearInterval(timer);sound.textContent='▶ Play music'}
+    if(!customAudio.paused){customAudio.pause()}
+    setMusicPlaying(false);
+    document.getElementById('randomMusicLabel').textContent='⏳ Loading: '+button.dataset.title;
     musicButtons.forEach(x=>x.classList.toggle('active',x===button));
+    if(youtubePlayer&&typeof youtubePlayer.loadVideoById==='function'){
+      youtubePlayer.loadVideoById(button.dataset.video);
+    }else{
+      musicFrame.src='https://www.youtube-nocookie.com/embed/'+button.dataset.video+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+    }
   }
   musicButtons.forEach(button=>button.addEventListener('click',()=>playSelectedMusic(button)));
   document.getElementById('nextRandomMusic').addEventListener('click',()=>{

@@ -161,39 +161,43 @@
   const musicStyle=document.createElement('select');musicStyle.id='musicStyle';musicStyle.className='input';musicStyle.style.maxWidth='230px';musicStyle.style.margin='12px auto';musicStyle.innerHTML='<option value="piano">🎹 Soft piano</option><option value="bells">🔔 Festive bells</option><option value="ambient">🌙 Calm ambient</option>';
   const musicBox=document.createElement('div');musicBox.style.display='flex';musicBox.style.flexDirection='column';musicBox.style.alignItems='center';musicBox.append(sound,musicStyle);
   document.querySelector('.hero .countdown').after(musicBox);
-  // Full-screen immersive music backdrop and wide player.
+  // Full-screen music zone with glass-effect language selectors.
   const musicStageStyle=document.createElement('style');
   musicStageStyle.textContent=`
     #regional-music{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:65px max(4vw,18px);overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 18% 30%,#52227a99,transparent 42%),radial-gradient(ellipse at 82% 65%,#124f7a99,transparent 42%),linear-gradient(135deg,#080914,#17102c 48%,#071b2b)}
     #regional-music:before,#regional-music:after{content:"";position:absolute;z-index:-1;inset:-30%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 38px,#a78bfa18 40px 42px,transparent 44px 82px);animation:musicWaves 22s linear infinite}
     #regional-music:after{background:repeating-linear-gradient(115deg,transparent 0 34px,#60a5fa12 36px 38px,transparent 40px 76px);animation-duration:15s;animation-direction:reverse}
     #regional-music .section-title,#regional-music .section-sub{position:relative;text-shadow:0 2px 18px #0009}
-    #regional-music .card{width:100%;max-width:none!important;margin:24px auto!important;padding:clamp(16px,3vw,34px);background:transparent;border:0;box-shadow:none;backdrop-filter:none}
-    #regional-music iframe{border:0;border-radius:0} #regional-music .card{border-radius:0}
+    #regional-music .card{width:100%;max-width:none!important;margin:24px auto!important;padding:clamp(16px,3vw,34px);background:transparent;border:0;box-shadow:none;backdrop-filter:none;border-radius:0}
     #regional-music #randomMusicLabel{font-size:clamp(1rem,2vw,1.35rem);letter-spacing:.5px}
-    #regional-music .actions .btn{min-width:190px}
+    #regional-music .music-options{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px auto 24px}
+    #regional-music .music-option{padding:12px 22px;border:1px solid #ffffff38;border-radius:16px;background:linear-gradient(145deg,#ffffff24,#ffffff08);color:#fff;font:700 .95rem inherit;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px #0003,inset 0 1px #ffffff28;transition:transform .22s,border-color .22s,background .22s}
+    #regional-music .music-option:hover{transform:translateY(-3px);border-color:#ffd778aa;background:linear-gradient(145deg,#ffffff35,#ffffff12)}
+    #regional-music .music-option.active{border-color:#ffd778;background:linear-gradient(145deg,#ffd77845,#a78bfa35);box-shadow:0 0 22px #ffd77825,inset 0 1px #ffffff35}
+    #regional-music .music-screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#090b1d}
+    #regional-music iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    #regional-music .actions{justify-content:center;margin-top:16px}
     @keyframes musicWaves{to{transform:rotate(360deg)}}
-    @media(max-width:600px){#regional-music{padding:48px 14px}#regional-music .card{padding:14px}}
+    @media(max-width:600px){#regional-music{padding:48px 14px}#regional-music .card{padding:14px}#regional-music .music-option{padding:10px 15px;font-size:.86rem}}
     @media(prefers-reduced-motion:reduce){#regional-music:before,#regional-music:after{animation:none}}
   `;
   document.head.append(musicStageStyle);
-  // Random language music player: embeds a YouTube search in this page.
   const regionalMusic=document.createElement('section');
   regionalMusic.id='regional-music';
-  regionalMusic.innerHTML='<h2 class="section-title">Random Music Mix 🎧</h2><p class="section-sub">A surprise mix of songs from different languages and styles.</p><div class="card" style="max-width:760px;margin:auto;text-align:center"><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;margin-bottom:12px">✨ Surprise music</div><div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#090b1d"><iframe id="randomMusicFrame" title="Random music player" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions" style="justify-content:center;margin-top:14px"><button class="btn" id="nextRandomMusic">🔀 Play another mix</button></div><p style="color:var(--muted);font-size:.8rem;margin:12px 0 0">Music is played through YouTube. Availability and ads depend on YouTube.</p></div>';
+  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose a language or music style to start listening.</p><div class="card"><div class="music-options" id="musicOptions"><button class="music-option" data-query="Hindi songs">🇮🇳 Hindi</button><button class="music-option" data-query="Assamese songs">🌿 Assamese</button><button class="music-option" data-query="Bodo songs">🪘 Bodo</button><button class="music-option" data-query="Adivasi songs">🎶 Adivasi</button><button class="music-option" data-query="Bengali songs">🎵 Bengali</button><button class="music-option" data-query="DJ dance party mix">🔥 DJ Beat</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin-bottom:12px">🎵 Choose your music</div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions"><button class="btn secondary" id="nextRandomMusic">🔀 Surprise me</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:12px 0 0">Music plays here through YouTube. Availability and ads depend on YouTube.</p></div>';
   musicBox.after(regionalMusic);
-  const randomMusicTypes=['Hindi songs','Assamese songs','Bodo songs','Adivasi songs','Bengali songs','DJ dance party mix'];
-  let previousMusic=-1;
-  function playRandomMusic(){
-    let index;
-    do{index=Math.floor(Math.random()*randomMusicTypes.length)}while(randomMusicTypes.length>1&&index===previousMusic);
-    previousMusic=index;
-    const query=randomMusicTypes[index];
+  const musicTypes=['Hindi songs','Assamese songs','Bodo songs','Adivasi songs','Bengali songs','DJ dance party mix'];
+  function playSelectedMusic(query,button){
     document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+query;
     document.getElementById('randomMusicFrame').src='https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(query)+'&autoplay=1';
+    document.querySelectorAll('#musicOptions .music-option').forEach(x=>x.classList.toggle('active',x===button));
   }
-  document.getElementById('nextRandomMusic').addEventListener('click',playRandomMusic);
-  playRandomMusic();
+  document.querySelectorAll('#musicOptions .music-option').forEach(button=>button.addEventListener('click',()=>playSelectedMusic(button.dataset.query,button)));
+  document.getElementById('nextRandomMusic').addEventListener('click',()=>{
+    const query=musicTypes[Math.floor(Math.random()*musicTypes.length)];
+    const button=Array.from(document.querySelectorAll('#musicOptions .music-option')).find(x=>x.dataset.query===query);
+    playSelectedMusic(query,button);
+  });
 
   // Optional personal audio track: visitors can play their own MP3/M4A locally.
   const upload=document.createElement('input');

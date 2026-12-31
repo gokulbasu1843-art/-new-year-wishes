@@ -165,7 +165,7 @@
     #regional-music .section-title,#regional-music .section-sub{position:relative;text-shadow:0 2px 18px #0009}
     #regional-music .card{width:100%;max-width:none!important;margin:24px auto!important;padding:clamp(16px,3vw,34px);background:transparent;border:0;box-shadow:none;backdrop-filter:none;border-radius:0}
     #regional-music #randomMusicLabel{font-size:clamp(1rem,2vw,1.35rem);letter-spacing:.5px}
-    #regional-music .music-options{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px auto 24px}
+    #regional-music .music-search{display:flex;gap:10px;max-width:720px;margin:20px auto;align-items:stretch} #regional-music .music-search .input{min-width:0} #regional-music .music-search .btn{white-space:nowrap}
     #regional-music .music-option{padding:12px 22px;border:1px solid #ffffff38;border-radius:16px;background:linear-gradient(145deg,#ffffff24,#ffffff08);color:#fff;font:700 .95rem inherit;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px #0003,inset 0 1px #ffffff28;transition:transform .22s,border-color .22s,background .22s}
     #regional-music .music-option:hover{transform:translateY(-3px);border-color:#ffd778aa;background:linear-gradient(145deg,#ffffff35,#ffffff12)}
     #regional-music .music-option.active{border-color:#ffd778;background:linear-gradient(145deg,#ffd77845,#a78bfa35);box-shadow:0 0 22px #ffd77825,inset 0 1px #ffffff35}
@@ -180,71 +180,41 @@
     #regional-music iframe{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;box-shadow:none;background:transparent}
     #regional-music .actions{justify-content:center;margin-top:16px}
     @keyframes musicWaves{to{transform:rotate(360deg)}}
-    @media(max-width:600px){#regional-music{padding:48px 14px}#regional-music .card{padding:14px}#regional-music .music-option{padding:10px 15px;font-size:.86rem}}
+    @media(max-width:600px){#regional-music{padding:48px 14px}#regional-music .card{padding:14px}#regional-music .music-search{flex-direction:column}}
     @media(prefers-reduced-motion:reduce){#regional-music:before,#regional-music:after{animation:none}}
   `;
   document.head.append(musicStageStyle);
   const regionalMusic=document.createElement('section');
   regionalMusic.id='regional-music';
-  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose a language or music style to start listening.</p><div class="card"><div class="music-options" id="musicOptions"><button class="music-option" data-video="cnkbxfQ7lrI" data-title="Hindi Hits">🇮🇳 Hindi</button><button class="music-option" data-video="a3mQuqcDyxo" data-title="Assamese Hits">🌿 Assamese</button><button class="music-option" data-video="fAmYniAlWE0" data-title="Bodo Music">🪘 Bodo</button><button class="music-option" data-video="HnnMo5dMdgs" data-title="Adivasi Song">🎶 Adivasi</button><button class="music-option" data-video="gJkpd5EwI2I" data-title="Bengali Hits">🎵 Bengali</button><button class="music-option" data-video="FDGuMFt2MF0" data-title="DJ Party Mix">🔥 DJ Beat</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin-bottom:12px">🎵 Choose your music</div><div class="music-visualizer" id="musicVisualizer" aria-label="Animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions"><button class="btn secondary" id="nextRandomMusic">🔀 Surprise me</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:12px 0 0">Music plays here through YouTube. Availability and ads depend on YouTube.</p></div>';
+  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Play music in any language. Paste a YouTube song or video link below.</p><div class="card"><div class="music-search"><input id="musicUrlInput" class="input" type="url" placeholder="Paste YouTube music link or video ID"><button class="btn" id="playMusicUrl">▶ Play</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin:18px 0">🎵 Paste a YouTube link to start</div><div class="music-visualizer paused" id="musicVisualizer" aria-label="Colorful animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:14px 0 0">Any language is supported when the YouTube video allows embedding. Use the YouTube Share link.</p></div>';
   document.querySelector('.hero .countdown').after(regionalMusic);
-  const musicButtons=Array.from(document.querySelectorAll('#musicOptions .music-option'));
   const musicVisualizer=document.getElementById('musicVisualizer');
-  let youtubePlayer=null,selectedMusicButton=null,youtubeReady=false;
-  function setMusicPlaying(playing){
-    musicVisualizer.classList.toggle('paused',!playing);
-    if(playing)document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+(selectedMusicButton?.dataset.title||'Music');
-  }
-  function onYouTubeIframeAPIReady(){
-    youtubePlayer=new YT.Player('randomMusicFrame',{
-      host:'https://www.youtube-nocookie.com',
-      playerVars:{playsinline:1,rel:0,enablejsapi:1,origin:location.origin},
-      events:{
-        onReady:()=>{youtubeReady=true;if(selectedMusicButton)youtubePlayer.loadVideoById(selectedMusicButton.dataset.video)},
-        onStateChange:event=>{
-          if(event.data===YT.PlayerState.PLAYING)setMusicPlaying(true);
-          else if([YT.PlayerState.PAUSED,YT.PlayerState.ENDED,YT.PlayerState.CUED,YT.PlayerState.UNSTARTED].includes(event.data))setMusicPlaying(false);
-        },
-        onError:()=>{
-          setMusicPlaying(false);
-          document.getElementById('randomMusicLabel').textContent='⚠️ Video unavailable. Please choose another song.';
-        }
+  const musicFrame=document.getElementById('randomMusicFrame');
+  function extractYouTubeId(value){
+    const input=value.trim();
+    if(/^[a-zA-Z0-9_-]{11}$/.test(input))return input;
+    try{
+      const url=new URL(input);
+      if(url.hostname.includes('youtu.be'))return url.pathname.split('/').filter(Boolean)[0]||null;
+      if(url.hostname.includes('youtube.com')){
+        if(url.pathname==='/watch')return url.searchParams.get('v');
+        const parts=url.pathname.split('/').filter(Boolean);
+        if(['embed','shorts','live'].includes(parts[0]))return parts[1]||null;
       }
-    });
+    }catch(e){}
+    return null;
   }
-  window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
-  const ytApi=document.createElement('script');
-  ytApi.src='https://www.youtube.com/iframe_api';
-  document.head.append(ytApi);
-  function playSelectedMusic(button){
-    if(!button)return;
-    selectedMusicButton=button;
+  document.getElementById('playMusicUrl').onclick=()=>{
+    const id=extractYouTubeId(document.getElementById('musicUrlInput').value);
+    const label=document.getElementById('randomMusicLabel');
+    if(!id){label.textContent='⚠️ Please paste a valid YouTube video link or 11-character video ID.';return}
     if(!customAudio.paused)customAudio.pause();
-    setMusicPlaying(false);
-    document.getElementById('randomMusicLabel').textContent='⏳ Loading: '+button.dataset.title;
-    musicButtons.forEach(x=>x.classList.toggle('active',x===button));
-    const embedUrl='https://www.youtube-nocookie.com/embed/'+button.dataset.video+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-    if(youtubeReady&&youtubePlayer){
-      youtubePlayer.loadVideoById({videoId:button.dataset.video,startSeconds:0});
-    }else{
-      // Load the standard YouTube embed immediately; the IFrame API is optional.
-      const frame=document.getElementById('randomMusicFrame');
-      frame.src=embedUrl;
-      musicVisualizer.classList.remove('paused');
-      document.getElementById('randomMusicLabel').textContent='🎵 Loading: '+button.dataset.title;
-      setTimeout(()=>{
-        if(selectedMusicButton===button&&!youtubeReady){
-          document.getElementById('randomMusicLabel').textContent='If the screen stays blank, this YouTube video may not allow embedding. Try another language.';
-        }
-      },12000);
-    }
-  }
-  musicButtons.forEach(button=>button.addEventListener('click',()=>playSelectedMusic(button)));
-  document.getElementById('nextRandomMusic').addEventListener('click',()=>{
-    const choices=musicButtons.filter(x=>!x.classList.contains('active'));
-    const next=choices[Math.floor(Math.random()*choices.length)]||musicButtons[0];
-    playSelectedMusic(next);
-  });
+    label.textContent='🎵 Loading your selected song…';
+    musicVisualizer.classList.remove('paused');
+    musicFrame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+  };
+  musicFrame.addEventListener('load',()=>{if(musicFrame.src&&musicFrame.src.includes('/embed/'))document.getElementById('randomMusicLabel').textContent='🎧 Player ready — press Play inside the video if needed.'});
+
 
   // Optional personal audio track: visitors can play their own MP3/M4A locally.
   const upload=document.createElement('input');

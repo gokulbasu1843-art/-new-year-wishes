@@ -223,8 +223,18 @@
     setMusicPlaying(false);
     document.getElementById('randomMusicLabel').textContent='⏳ Loading: '+button.dataset.title;
     musicButtons.forEach(x=>x.classList.toggle('active',x===button));
-    if(youtubeReady&&youtubePlayer)youtubePlayer.loadVideoById({videoId:button.dataset.video,startSeconds:0});
-    else document.getElementById('randomMusicLabel').textContent='⏳ YouTube player is loading. Tap the language again in a moment.';
+    const embedUrl='https://www.youtube-nocookie.com/embed/'+button.dataset.video+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+    if(youtubeReady&&youtubePlayer){
+      youtubePlayer.loadVideoById({videoId:button.dataset.video,startSeconds:0});
+    }else{
+      const frame=document.getElementById('randomMusicFrame');
+      frame.src=embedUrl;
+      setTimeout(()=>{
+        if(!youtubeReady&&selectedMusicButton===button){
+          document.getElementById('randomMusicLabel').textContent='If the player stays blank, this video may not allow embedding. Choose another song.';
+        }
+      },9000);
+    }
   }
   musicButtons.forEach(button=>button.addEventListener('click',()=>playSelectedMusic(button)));
   document.getElementById('nextRandomMusic').addEventListener('click',()=>{
@@ -243,14 +253,13 @@
   uploadLabel.style.color='var(--muted)';uploadLabel.style.fontSize='.88rem';
   const customAudio=document.createElement('audio');
   customAudio.controls=true;customAudio.loop=true;customAudio.style.width='min(100%,360px)';customAudio.style.margin='8px auto';customAudio.style.display='none';
-  regionalMusic.querySelector('.card').append(uploadLabel,upload,customAudio);
+  const uploadArea=document.createElement('div');uploadArea.style.display='flex';uploadArea.style.flexDirection='column';uploadArea.style.alignItems='center';uploadArea.style.marginTop='18px';uploadArea.append(uploadLabel,upload,customAudio);regionalMusic.querySelector('.card').append(uploadArea);
   let selectedAudioUrl=null;
   upload.onchange=()=>{
     const file=upload.files&&upload.files[0];if(!file)return;
     if(selectedAudioUrl)URL.revokeObjectURL(selectedAudioUrl);
     selectedAudioUrl=URL.createObjectURL(file);
     customAudio.src=selectedAudioUrl;customAudio.style.display='block';
-    if(soundOn){soundOn=false;clearInterval(timer);sound.textContent='▶ Play music'}
     customAudio.play().catch(()=>{});
   };
 

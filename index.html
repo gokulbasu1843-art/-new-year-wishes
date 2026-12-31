@@ -175,6 +175,13 @@
     #regional-music .music-option:hover{transform:translateY(-3px);border-color:#ffd778aa;background:linear-gradient(145deg,#ffffff35,#ffffff12)}
     #regional-music .music-option.active{border-color:#ffd778;background:linear-gradient(145deg,#ffd77845,#a78bfa35);box-shadow:0 0 22px #ffd77825,inset 0 1px #ffffff35}
     #regional-music .music-screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#090b1d}
+    #regional-music .music-visualizer{height:74px;display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;margin:8px auto 16px;padding:8px 12px;border-radius:18px;background:linear-gradient(90deg,#a855f722,#06b6d422,#f43f5e22);box-shadow:inset 0 0 28px #8b5cf633}
+    #regional-music .music-visualizer i{display:block;width:clamp(3px,1vw,8px);height:18%;border-radius:99px;background:linear-gradient(0deg,#22d3ee,#8b5cf6,#fb7185,#facc15);box-shadow:0 0 12px #a78bfa99;animation:musicDance .72s ease-in-out infinite alternate;transform-origin:center}
+    #regional-music .music-visualizer i:nth-child(3n){animation-duration:.48s}
+    #regional-music .music-visualizer i:nth-child(4n){animation-duration:.93s}
+    #regional-music .music-visualizer i:nth-child(5n){animation-delay:-.4s}
+    #regional-music .music-visualizer.paused i{animation-play-state:paused}
+    @keyframes musicDance{0%{height:12%;filter:hue-rotate(0deg);opacity:.65}50%{height:92%;opacity:1}100%{height:28%;filter:hue-rotate(100deg);opacity:.8}}
     #regional-music iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     #regional-music .actions{justify-content:center;margin-top:16px}
     @keyframes musicWaves{to{transform:rotate(360deg)}}
@@ -184,13 +191,14 @@
   document.head.append(musicStageStyle);
   const regionalMusic=document.createElement('section');
   regionalMusic.id='regional-music';
-  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose a language or music style to start listening.</p><div class="card"><div class="music-options" id="musicOptions"><button class="music-option" data-video="hY7m5jjJ9mM" data-title="Hindi Hits">🇮🇳 Hindi</button><button class="music-option" data-video="a3mQuqcDyxo" data-title="Assamese Hits">🌿 Assamese</button><button class="music-option" data-video="fAmYniAlWE0" data-title="Bodo Music">🪘 Bodo</button><button class="music-option" data-video="Io5dlrajU_A" data-title="Adivasi Song">🎶 Adivasi</button><button class="music-option" data-video="gJkpd5EwI2I" data-title="Bengali Hits">🎵 Bengali</button><button class="music-option" data-video="FDGuMFt2MF0" data-title="DJ Party Mix">🔥 DJ Beat</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin-bottom:12px">🎵 Choose your music</div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions"><button class="btn secondary" id="nextRandomMusic">🔀 Surprise me</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:12px 0 0">Music plays here through YouTube. Availability and ads depend on YouTube.</p></div>';
+  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose a language or music style to start listening.</p><div class="card"><div class="music-options" id="musicOptions"><button class="music-option" data-video="hY7m5jjJ9mM" data-title="Hindi Hits">🇮🇳 Hindi</button><button class="music-option" data-video="a3mQuqcDyxo" data-title="Assamese Hits">🌿 Assamese</button><button class="music-option" data-video="fAmYniAlWE0" data-title="Bodo Music">🪘 Bodo</button><button class="music-option" data-video="Io5dlrajU_A" data-title="Adivasi Song">🎶 Adivasi</button><button class="music-option" data-video="gJkpd5EwI2I" data-title="Bengali Hits">🎵 Bengali</button><button class="music-option" data-video="FDGuMFt2MF0" data-title="DJ Party Mix">🔥 DJ Beat</button></div><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;text-align:center;margin-bottom:12px">🎵 Choose your music</div><div class="music-visualizer" id="musicVisualizer" aria-label="Animated music visualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="music-screen"><iframe id="randomMusicFrame" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions"><button class="btn secondary" id="nextRandomMusic">🔀 Surprise me</button></div><p style="color:var(--muted);font-size:.8rem;text-align:center;margin:12px 0 0">Music plays here through YouTube. Availability and ads depend on YouTube.</p></div>';
   musicBox.after(regionalMusic);
   const musicButtons=Array.from(document.querySelectorAll('#musicOptions .music-option'));
   function playSelectedMusic(button){
     if(!button)return;
     const videoId=button.dataset.video;
     document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+button.dataset.title;
+    document.getElementById('musicVisualizer').classList.remove('paused');
     document.getElementById('randomMusicFrame').src='https://www.youtube-nocookie.com/embed/'+videoId+'?autoplay=1&playsinline=1&rel=0';
     musicButtons.forEach(x=>x.classList.toggle('active',x===button));
   }

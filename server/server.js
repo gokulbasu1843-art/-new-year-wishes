@@ -15,6 +15,8 @@ app.get("/api/random-music", async (req, res) => {
       "popular songs music video -kids -children -nursery -rhymes -cartoon -baby",
       "new songs official video -kids -children -nursery -rhymes -cartoon -baby",
       "Bodo language song Boro music official video -kids -children -nursery -rhymes -cartoon -baby",
+      "Assamese song Axomiya music official video -kids -children -nursery -rhymes -cartoon -baby",
+      "Assamese latest song music video -kids -children -nursery -rhymes -cartoon -baby",
       "world music songs official -kids -children -nursery -rhymes -cartoon -baby",
       "live music official video -kids -children -nursery -rhymes -cartoon -baby"
     ];

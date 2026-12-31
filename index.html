@@ -138,6 +138,27 @@
   const musicStyle=document.createElement('select');musicStyle.id='musicStyle';musicStyle.className='input';musicStyle.style.maxWidth='230px';musicStyle.style.margin='12px auto';musicStyle.innerHTML='<option value="piano">🎹 Soft piano</option><option value="bells">🔔 Festive bells</option><option value="ambient">🌙 Calm ambient</option>';
   const musicBox=document.createElement('div');musicBox.style.display='flex';musicBox.style.flexDirection='column';musicBox.style.alignItems='center';musicBox.append(sound,musicStyle);
   document.querySelector('.hero .countdown').after(musicBox);
+  // Optional personal audio track: visitors can play their own MP3/M4A locally.
+  const upload=document.createElement('input');
+  upload.type='file';upload.accept='audio/*';upload.id='musicUpload';
+  upload.className='input';upload.style.maxWidth='280px';upload.style.margin='8px auto';
+  upload.setAttribute('aria-label','Choose your own music file');
+  const uploadLabel=document.createElement('label');
+  uploadLabel.textContent='Or play your own song';uploadLabel.htmlFor='musicUpload';
+  uploadLabel.style.color='var(--muted)';uploadLabel.style.fontSize='.88rem';
+  const customAudio=document.createElement('audio');
+  customAudio.controls=true;customAudio.loop=true;customAudio.style.width='min(100%,360px)';customAudio.style.margin='8px auto';customAudio.style.display='none';
+  musicBox.append(uploadLabel,upload,customAudio);
+  let selectedAudioUrl=null;
+  upload.onchange=()=>{
+    const file=upload.files&&upload.files[0];if(!file)return;
+    if(selectedAudioUrl)URL.revokeObjectURL(selectedAudioUrl);
+    selectedAudioUrl=URL.createObjectURL(file);
+    customAudio.src=selectedAudioUrl;customAudio.style.display='block';
+    if(soundOn){soundOn=false;clearInterval(timer);sound.textContent='▶ Play music'}
+    customAudio.play().catch(()=>{});
+  };
+  customAudio.onplay=()=>{if(soundOn){soundOn=false;clearInterval(timer);sound.textContent='▶ Play music'}};
   let audioCtx=null,soundOn=false,timer=null;
   function tone(freq,when,duration,volume,type='sine'){
     const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();

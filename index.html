@@ -32,8 +32,17 @@
     h1 .shine{background:linear-gradient(100deg,#fff1b8,var(--gold),#d8b4fe,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
     .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.2rem);max-width:650px;margin:0 auto 30px;line-height:1.7}
     .countdown{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:34px auto}
-    .time{min-width:90px;padding:16px 12px;border:1px solid #ffffff20;background:#ffffff0b;border-radius:18px;backdrop-filter:blur(12px)}
-    .time strong{display:block;font-size:2rem;color:var(--gold)}.time small{color:var(--muted);font-size:.72rem;letter-spacing:1.5px}
+    .countdown-live{display:flex;align-items:center;justify-content:center;gap:9px;margin:30px auto -18px;color:#d9d2f5;font-size:.72rem;font-weight:800;letter-spacing:2px}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:#55e6a5;box-shadow:0 0 12px #55e6a5;animation:livePulse 1.3s infinite}
+    .time{position:relative;overflow:hidden;min-width:104px;padding:19px 14px;border:1px solid #ffffff27;background:linear-gradient(145deg,#ffffff14,#ffffff06);border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 12px 34px #0003,inset 0 1px #ffffff18;transition:transform .25s,border-color .25s}
+    .time:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--purple),transparent);opacity:.8}
+    .time strong{display:block;font-size:clamp(2rem,5vw,2.7rem);line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 0 22px #ffd77855}
+    .time small{display:block;margin-top:8px;color:var(--muted);font-size:.68rem;letter-spacing:1.8px;font-weight:800}
+    .time:nth-child(4){border-color:#a78bfa88;box-shadow:0 0 25px #a78bfa20,inset 0 1px #ffffff18}
+    .time.tick-pop{animation:numberFlip .38s ease}
+    @keyframes livePulse{50%{opacity:.35;transform:scale(.72)}}
+    @keyframes numberFlip{0%{transform:translateY(-5px) scale(.96);filter:brightness(1.5)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+    @media(max-width:520px){.countdown{gap:8px;margin:30px auto}.time{min-width:calc(50% - 8px);padding:17px 8px;border-radius:16px}.time strong{font-size:2.15rem}.countdown-live{font-size:.62rem;letter-spacing:1.3px}}
     .btn{border:0;border-radius:999px;padding:13px 22px;font-weight:750;cursor:pointer;color:#171324;background:linear-gradient(110deg,var(--gold),#f0b8ff);box-shadow:0 8px 30px #b78cff30;text-decoration:none;display:inline-block}
     .btn.secondary{background:#ffffff12;color:var(--text);border:1px solid #ffffff25;box-shadow:none}
     section{padding:45px 0}.section-title{text-align:center;font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 10px}.section-sub{text-align:center;color:var(--muted);margin:0 0 28px}
@@ -59,6 +68,7 @@
       <div class="eyebrow">A fresh beginning • 2027</div>
       <h1>Happy New<br><span class="shine">Year 2027</span></h1>
       <p class="sub" id="heroText">May the new year bring fresh hope, beautiful moments, good health and endless reasons to smile.</p>
+      <div class="countdown-live"><span class="live-dot"></span> LIVE COUNTDOWN <span>•</span> INDIA TIME (IST)</div>
       <div class="countdown" id="countdown">
         <div class="time"><strong id="days">00</strong><small>DAYS</small></div>
         <div class="time"><strong id="hours">00</strong><small>HOURS</small></div>
@@ -89,7 +99,9 @@
     document.getElementById('days').textContent=pad(Math.floor(diff/86400000));
     document.getElementById('hours').textContent=pad(Math.floor(diff%86400000/3600000));
     document.getElementById('minutes').textContent=pad(Math.floor(diff%3600000/60000));
-    document.getElementById('seconds').textContent=pad(Math.floor(diff%60000/1000));
+    const secondsEl=document.getElementById('seconds');
+    const nextSecond=pad(Math.floor(diff%60000/1000));
+    if(secondsEl.textContent!==nextSecond){secondsEl.textContent=nextSecond;const tile=secondsEl.closest('.time');tile.classList.remove('tick-pop');void tile.offsetWidth;tile.classList.add('tick-pop');}
   } tick();setInterval(tick,1000);
   const templates={
     general:n=>`May 2027 bring you fresh opportunities, good health, peace and countless reasons to smile. Keep shining and make every moment count!`,

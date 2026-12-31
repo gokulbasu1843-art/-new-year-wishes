@@ -239,7 +239,7 @@
   const previousYtReady=window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady=function(){
     if(typeof previousYtReady==='function')previousYtReady();
-    randomPlayer=new YT.Player('randomMusicFrame',{
+    window.randomPlayer=new YT.Player('randomMusicFrame',{
       host:'https://www.youtube-nocookie.com',
       playerVars:{playsinline:1,rel:0,enablejsapi:1,origin:location.origin},
       events:{
@@ -271,11 +271,58 @@
   customAudio.controls=true;customAudio.loop=true;customAudio.style.width='min(100%,360px)';customAudio.style.margin='8px auto';customAudio.style.display='none';
   const uploadArea=document.createElement('div');uploadArea.style.display='flex';uploadArea.style.flexDirection='column';uploadArea.style.alignItems='center';uploadArea.style.marginTop='18px';uploadArea.append(uploadLabel,upload,customAudio);regionalMusic.querySelector('.card').append(uploadArea);
   let selectedAudioUrl=null;
+  // Compact DJ mixer: full Web Audio processing for uploaded tracks; YouTube supports volume only.
+  const mixer=document.createElement('div');
+  mixer.className='card';
+  mixer.style.cssText='max-width:760px;margin:18px auto 0!important;padding:18px!important;background:#111326!important;border:1px solid #ffffff20!important;border-radius:18px!important';
+  mixer.innerHTML='<h3 style="text-align:center;margin:0 0 14px;color:var(--gold)">🎚️ DJ Mixer</h3><div class="mixer-grid"><label>🔊 Volume <output id="mixVolumeValue">80%</output><input id="mixVolume" type="range" min="0" max="100" value="80"></label><label>🥁 Bass <output id="mixBassValue">0 dB</output><input id="mixBass" type="range" min="-12" max="12" value="0"></label><label>🎼 Treble <output id="mixTrebleValue">0 dB</output><input id="mixTreble" type="range" min="-12" max="12" value="0"></label><label>✨ Echo <output id="mixEchoValue">0%</output><input id="mixEcho" type="range" min="0" max="100" value="0"></label></div><p id="mixerStatus" style="text-align:center;color:var(--muted);font-size:.8rem;margin:12px 0 0">Upload a song to use Bass, Treble and Echo. YouTube supports Volume only.</p>';
+  const mixerStyle=document.createElement('style');
+  mixerStyle.textContent='#regional-music .mixer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#regional-music .mixer-grid label{display:grid;grid-template-columns:1fr auto;gap:8px;color:var(--text);font-size:.88rem}#regional-music .mixer-grid output{color:var(--gold)}#regional-music .mixer-grid input{grid-column:1/-1;width:100%;accent-color:#a78bfa}#regional-music .mixer-grid input:disabled{opacity:.35}@media(max-width:520px){#regional-music .mixer-grid{grid-template-columns:1fr}}';
+  document.head.append(mixerStyle);
+  uploadArea.after(mixer);
+  const mix={volume:mixer.querySelector('#mixVolume'),bass:mixer.querySelector('#mixBass'),treble:mixer.querySelector('#mixTreble'),echo:mixer.querySelector('#mixEcho')};
+  let audioContext=null,audioSource=null,bassFilter=null,trebleFilter=null,delayNode=null,feedbackGain=null,dryGain=null,wetGain=null,masterGain=null;
+  function setupAudioMixer(){
+    if(audioContext)return true;
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx){document.getElementById('mixerStatus').textContent='This browser does not support audio effects.';return false;}
+    audioContext=new AudioCtx();
+    audioSource=audioContext.createMediaElementSource(customAudio);
+    bassFilter=audioContext.createBiquadFilter();bassFilter.type='lowshelf';bassFilter.frequency.value=180;
+    trebleFilter=audioContext.createBiquadFilter();trebleFilter.type='highshelf';trebleFilter.frequency.value=3500;
+    delayNode=audioContext.createDelay(1);delayNode.delayTime.value=.24;
+    feedbackGain=audioContext.createGain();feedbackGain.gain.value=.18;
+    dryGain=audioContext.createGain();wetGain=audioContext.createGain();
+    masterGain=audioContext.createGain();
+    audioSource.connect(bassFilter);bassFilter.connect(trebleFilter);
+    trebleFilter.connect(dryGain);dryGain.connect(masterGain);
+    trebleFilter.connect(delayNode);delayNode.connect(feedbackGain);feedbackGain.connect(delayNode);
+    delayNode.connect(wetGain);wetGain.connect(masterGain);masterGain.connect(audioContext.destination);
+    return true;
+  }
+  function applyMixer(){
+    const volume=Number(mix.volume.value)/100;
+    document.getElementById('mixVolumeValue').textContent=Math.round(volume*100)+'%';
+    document.getElementById('mixBassValue').textContent=mix.bass.value+' dB';
+    document.getElementById('mixTrebleValue').textContent=mix.treble.value+' dB';
+    document.getElementById('mixEchoValue').textContent=mix.echo.value+'%';
+    if(masterGain){masterGain.gain.value=volume;bassFilter.gain.value=Number(mix.bass.value);trebleFilter.gain.value=Number(mix.treble.value);wetGain.gain.value=Number(mix.echo.value)/100*.55;dryGain.gain.value=1;}
+    if(window.randomPlayer&&typeof window.randomPlayer.setVolume==='function'&&!customAudio.src){window.randomPlayer.setVolume(Math.round(volume*100));}
+  }
+  Object.values(mix).forEach(input=>input.addEventListener('input',applyMixer));
+  const youtubeMixerControls=[mix.bass,mix.treble,mix.echo];
+  function setMixerMode(uploaded){
+    youtubeMixerControls.forEach(input=>{input.disabled=!uploaded});
+    document.getElementById('mixerStatus').textContent=uploaded?'Full mixer active: Volume, Bass, Treble and Echo.':'YouTube mode: Volume works. Bass, Treble and Echo are unavailable for embedded YouTube audio.';
+    applyMixer();
+  }
+  setMixerMode(false);
   upload.onchange=()=>{
     const file=upload.files&&upload.files[0];if(!file)return;
     if(selectedAudioUrl)URL.revokeObjectURL(selectedAudioUrl);
     selectedAudioUrl=URL.createObjectURL(file);
     customAudio.src=selectedAudioUrl;customAudio.style.display='block';
+    if(setupAudioMixer()){audioContext.resume().catch(()=>{});setMixerMode(true);customAudio.volume=1;}
     customAudio.play().catch(()=>{});
   };
 

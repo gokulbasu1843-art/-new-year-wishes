@@ -190,32 +190,46 @@
   document.querySelector('.hero .countdown').after(regionalMusic);
   const musicVisualizer=document.getElementById('musicVisualizer');
   const musicFrame=document.getElementById('randomMusicFrame');
-  const randomTracks=[
-    {id:'cnkbxfQ7lrI',name:'Hindi music'},
-    {id:'a3mQuqcDyxo',name:'Assamese music'},
-    {id:'fAmYniAlWE0',name:'Bodo music'},
-    {id:'HnnMo5dMdgs',name:'Adivasi music'},
-    {id:'gJkpd5EwI2I',name:'Bengali music'},
-    {id:'FDGuMFt2MF0',name:'DJ music'}
-  ];
-  let lastRandomTrack=-1,randomPlayer=null,randomStarted=false;
-  function chooseRandomTrack(){
-    let index;
-    do{index=Math.floor(Math.random()*randomTracks.length)}while(randomTracks.length>1&&index===lastRandomTrack);
-    lastRandomTrack=index;
-    const track=randomTracks[index];
-    document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+track.name;
+  const MUSIC_API='https://new-year-music-api.onrender.com/api/random-music';
+  let randomPlayer=null,randomStarted=false,currentVideos=[],currentVideoIndex=-1,loadingMusic=false;
+  async function loadRandomVideos(){
+    const label=document.getElementById('randomMusicLabel');
+    if(loadingMusic)return;
+    loadingMusic=true;
+    label.textContent='🔎 Finding random YouTube songs…';
+    try{
+      const response=await fetch(MUSIC_API);
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Music search failed');
+      currentVideos=(data.videos||[]).filter(v=>v.videoId);
+      if(!currentVideos.length)throw new Error('No playable videos were found. Try again.');
+      for(let i=currentVideos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[currentVideos[i],currentVideos[j]]=[currentVideos[j],currentVideos[i]];}
+      currentVideoIndex=-1;
+      playNextVideo();
+    }catch(error){
+      musicVisualizer.classList.add('paused');
+      label.textContent='⚠️ '+(error.message||'Could not load songs. Please try again.');
+    }finally{loadingMusic=false;}
+  }
+  function playNextVideo(){
+    if(!currentVideos.length){loadRandomVideos();return;}
+    currentVideoIndex++;
+    if(currentVideoIndex>=currentVideos.length){
+      loadRandomVideos();
+      return;
+    }
+    const video=currentVideos[currentVideoIndex];
+    document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+video.title;
     musicVisualizer.classList.remove('paused');
-    if(randomPlayer&&typeof randomPlayer.loadVideoById==='function')randomPlayer.loadVideoById(track.id);
-    else musicFrame.src='https://www.youtube-nocookie.com/embed/'+track.id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+    if(randomPlayer&&typeof randomPlayer.loadVideoById==='function')randomPlayer.loadVideoById(video.videoId);
+    else musicFrame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(video.videoId)+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
   }
   function startRandomMusic(){
-    if(!randomStarted){
-      randomStarted=true;
-      chooseRandomTrack();
-    }else chooseRandomTrack();
+    randomStarted=true;
+    if(currentVideos.length&&currentVideoIndex<currentVideos.length-1)playNextVideo();
+    else loadRandomVideos();
   }
-  document.getElementById('startRandomMusic').onclick=startRandomMusic;
+  document.getElementById('startRandomMusic').onclick=()=>{if(!randomStarted)loadRandomVideos();else startRandomMusic()};
   document.getElementById('nextRandomMusic').onclick=startRandomMusic;
   musicFrame.addEventListener('load',()=>{if(randomStarted)document.getElementById('randomMusicLabel').textContent='🎧 Loading selected random song…'});
   const randomYtApi=document.createElement('script');
@@ -228,15 +242,16 @@
       host:'https://www.youtube-nocookie.com',
       playerVars:{playsinline:1,rel:0,enablejsapi:1,origin:location.origin},
       events:{
-        onReady:()=>{if(randomStarted)chooseRandomTrack()},
+        onReady:()=>{if(randomStarted&&currentVideos.length)playNextVideo()},
         onStateChange:event=>{
           if(event.data===YT.PlayerState.PLAYING)musicVisualizer.classList.remove('paused');
           else if([YT.PlayerState.PAUSED,YT.PlayerState.ENDED,YT.PlayerState.CUED].includes(event.data))musicVisualizer.classList.add('paused');
-          if(event.data===YT.PlayerState.ENDED)chooseRandomTrack();
+          if(event.data===YT.PlayerState.ENDED)playNextVideo();
         },
         onError:()=>{
           musicVisualizer.classList.add('paused');
-          document.getElementById('randomMusicLabel').textContent='⚠️ This song is unavailable. Tap Next Song to try another.';
+          document.getElementById('randomMusicLabel').textContent='⚠️ This video cannot be played here. Skipping to another song…';
+          setTimeout(playNextVideo,900);
         }
       }
     });

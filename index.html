@@ -161,17 +161,23 @@
   const musicStyle=document.createElement('select');musicStyle.id='musicStyle';musicStyle.className='input';musicStyle.style.maxWidth='230px';musicStyle.style.margin='12px auto';musicStyle.innerHTML='<option value="piano">🎹 Soft piano</option><option value="bells">🔔 Festive bells</option><option value="ambient">🌙 Calm ambient</option>';
   const musicBox=document.createElement('div');musicBox.style.display='flex';musicBox.style.flexDirection='column';musicBox.style.alignItems='center';musicBox.append(sound,musicStyle);
   document.querySelector('.hero .countdown').after(musicBox);
-  // Separate regional music section. Links open YouTube search results.
+  // Random language music player: embeds a YouTube search in this page.
   const regionalMusic=document.createElement('section');
   regionalMusic.id='regional-music';
-  regionalMusic.innerHTML='<h2 class="section-title">Music & DJ Zone 🎧</h2><p class="section-sub">Choose your favourite language or party style.</p><div class="card" style="max-width:760px;margin:auto;text-align:center"><div class="pillrow" id="regionalMusicChoices"><button class="pill" data-query="Hindi songs">🇮🇳 Hindi</button><button class="pill" data-query="Assamese songs">🌿 Assamese</button><button class="pill" data-query="Bodo songs">🪘 Bodo</button><button class="pill" data-query="Adivasi songs">🎶 Adivasi</button><button class="pill" data-query="Bengali songs">🎵 Bengali</button><button class="pill" data-query="DJ dance party mix">🔥 DJ Beat</button></div><p style="color:var(--muted);font-size:.85rem;margin:12px 0 0">Tap a category to find and play music on YouTube.</p></div>';
+  regionalMusic.innerHTML='<h2 class="section-title">Random Music Mix 🎧</h2><p class="section-sub">A surprise mix of songs from different languages and styles.</p><div class="card" style="max-width:760px;margin:auto;text-align:center"><div id="randomMusicLabel" style="color:var(--gold);font-weight:800;margin-bottom:12px">✨ Surprise music</div><div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#090b1d"><iframe id="randomMusicFrame" title="Random music player" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="actions" style="justify-content:center;margin-top:14px"><button class="btn" id="nextRandomMusic">🔀 Play another mix</button></div><p style="color:var(--muted);font-size:.8rem;margin:12px 0 0">Music is played through YouTube. Availability and ads depend on YouTube.</p></div>';
   musicBox.after(regionalMusic);
-  regionalMusic.querySelectorAll('[data-query]').forEach(button=>{
-    button.addEventListener('click',()=>{
-      const query=button.dataset.query;
-      window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank','noopener');
-    });
-  });
+  const randomMusicTypes=['Hindi songs','Assamese songs','Bodo songs','Adivasi songs','Bengali songs','DJ dance party mix'];
+  let previousMusic=-1;
+  function playRandomMusic(){
+    let index;
+    do{index=Math.floor(Math.random()*randomMusicTypes.length)}while(randomMusicTypes.length>1&&index===previousMusic);
+    previousMusic=index;
+    const query=randomMusicTypes[index];
+    document.getElementById('randomMusicLabel').textContent='🎵 Now playing: '+query;
+    document.getElementById('randomMusicFrame').src='https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(query)+'&autoplay=1';
+  }
+  document.getElementById('nextRandomMusic').addEventListener('click',playRandomMusic);
+  playRandomMusic();
 
   // Optional personal audio track: visitors can play their own MP3/M4A locally.
   const upload=document.createElement('input');

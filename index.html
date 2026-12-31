@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080914">
+  <meta name="description" content="Create and share beautiful New Year 2027 wishes with friends and family.">
+  <title>New Year Wishes 2027 ✨</title>
+  <style>
+    :root{--bg:#080914;--panel:rgba(21,22,44,.78);--gold:#ffd778;--purple:#a78bfa;--blue:#60a5fa;--text:#f8f7ff;--muted:#b8b6cb}
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 15% 10%,#25134b 0,transparent 35%),radial-gradient(ellipse at 90% 25%,#102b55 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
+    #sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+    .wrap{position:relative;z-index:1;width:min(1100px,92%);margin:auto}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+    .brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--gold)}
+    nav a{color:var(--muted);text-decoration:none;margin-left:20px;font-size:.92rem}
+    .hero{text-align:center;padding:72px 0 54px}
+    .eyebrow{display:inline-block;border:1px solid #ffffff25;background:#ffffff0c;padding:8px 15px;border-radius:99px;color:var(--gold);font-size:.82rem;letter-spacing:2px;text-transform:uppercase}
+    h1{font-size:clamp(3.1rem,10vw,7.2rem);line-height:.98;margin:25px 0 18px;letter-spacing:-5px}
+    h1 .shine{background:linear-gradient(100deg,#fff1b8,var(--gold),#d8b4fe,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.2rem);max-width:650px;margin:0 auto 30px;line-height:1.7}
+    .countdown{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:34px auto}
+    .time{min-width:90px;padding:16px 12px;border:1px solid #ffffff20;background:#ffffff0b;border-radius:18px;backdrop-filter:blur(12px)}
+    .time strong{display:block;font-size:2rem;color:var(--gold)}.time small{color:var(--muted);font-size:.72rem;letter-spacing:1.5px}
+    .btn{border:0;border-radius:999px;padding:13px 22px;font-weight:750;cursor:pointer;color:#171324;background:linear-gradient(110deg,var(--gold),#f0b8ff);box-shadow:0 8px 30px #b78cff30;text-decoration:none;display:inline-block}
+    .btn.secondary{background:#ffffff12;color:var(--text);border:1px solid #ffffff25;box-shadow:none}
+    section{padding:45px 0}.section-title{text-align:center;font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 10px}.section-sub{text-align:center;color:var(--muted);margin:0 0 28px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:var(--panel);border:1px solid #ffffff18;border-radius:22px;padding:23px;box-shadow:0 14px 45px #0002;backdrop-filter:blur(14px)}
+    .card .emoji{font-size:1.8rem}.card h3{margin:12px 0 8px}.card p{color:var(--muted);line-height:1.65;margin:0}
+    .generator{max-width:720px;margin:auto}.formrow{display:flex;gap:10px;margin:20px 0}.input,select{width:100%;background:#0d1022;color:var(--text);border:1px solid #ffffff2c;border-radius:12px;padding:14px;font:inherit;outline:none}.input:focus,select:focus{border-color:var(--purple)}
+    .result{display:none;margin-top:18px;border:1px solid #ffffff25;background:linear-gradient(130deg,#251746aa,#10294aaa);padding:24px;border-radius:18px;line-height:1.7}
+    .result.show{display:block}.result p{font-size:1.1rem}.actions{display:flex;gap:10px;flex-wrap:wrap}
+    footer{text-align:center;color:var(--muted);padding:45px 0 30px;font-size:.9rem}
+    .spark{position:fixed;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px var(--c);animation:float 7s linear infinite;opacity:.7}
+    @keyframes float{from{transform:translateY(110vh) scale(.4)}to{transform:translateY(-10vh) scale(1.2)}}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:45px}h1{letter-spacing:-2px}.formrow{flex-direction:column}nav a{margin-left:10px;font-size:.8rem}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
+  </style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+  <nav><div class="brand">✨ NEW YEAR <span>WISHES</span></div><div><a href="#wishes">Wishes</a><a href="#create">Create yours</a></div></nav>
+  <main>
+    <div class="hero">
+      <div class="eyebrow">A fresh beginning • 2027</div>
+      <h1>Happy New<br><span class="shine">Year 2027</span></h1>
+      <p class="sub" id="heroText">May the new year bring fresh hope, beautiful moments, good health and endless reasons to smile.</p>
+      <div class="countdown" id="countdown">
+        <div class="time"><strong id="days">00</strong><small>DAYS</small></div>
+        <div class="time"><strong id="hours">00</strong><small>HOURS</small></div>
+        <div class="time"><strong id="minutes">00</strong><small>MINUTES</small></div>
+        <div class="time"><strong id="seconds">00</strong><small>SECONDS</small></div>
+      </div>
+      <a class="btn" href="#create">Create a personal wish ✨</a>
+      <button class="btn secondary" id="celebrate">Celebrate 🎆</button>
+    </div>
+    <section id="wishes">
+      <h2 class="section-title">A wish for everyone</h2><p class="section-sub">Choose a message and share a little happiness.</p>
+      <div class="grid">
+        <article class="card"><div class="emoji">👨‍👩‍👧‍👦</div><h3>Family</h3><p>Wishing you and your family a year filled with togetherness, good health, peace and countless happy memories. Happy New Year!</p></article>
+        <article class="card"><div class="emoji">🥳</div><h3>Friends</h3><p>Here's to new adventures, unforgettable laughs and dreams coming true. So grateful to have you in my life. Have an amazing 2027!</p></article>
+        <article class="card"><div class="emoji">❤️</div><h3>Someone special</h3><p>May every day of this year give us another reason to smile. Wishing you love, warmth and beautiful moments throughout 2027.</p></article>
+        <article class="card"><div class="emoji">🌟</div><h3>Success</h3><p>May your hard work turn into achievement, your plans into progress and your hopes into reality. Make 2027 your year!</p></article>
+        <article class="card"><div class="emoji">🌿</div><h3>Peace & health</h3><p>May the year ahead bring calm to your heart, strength to your body and positivity to every new beginning.</p></article>
+        <article class="card"><div class="emoji">🎓</div><h3>Students</h3><p>Keep learning, keep believing and never stop trying. May 2027 bring you confidence, knowledge and success in every exam.</p></article>
+      </div>
+    </section>
+    <section id="create">
+      <h2 class="section-title">Make it personal 💌</h2><p class="section-sub">Add a name, choose a style and create your own greeting.</p>
+      <div class="card generator">
+        <label for="name">Who are you wishing?</label>
+        <div class="formrow"><input class="input" id="name" maxlength="40" placeholder="Enter a name"><select id="kind"><option value="general">General wish</option><option value="family">Family</option><option value="friend">Friend</option><option value="love">Someone special</option><option value="success">Success</option></select></div>
+        <button class="btn" id="make">Create greeting ✨</button>
+        <div class="result" id="result"><strong id="greetingTitle">Happy New Year!</strong><p id="greetingText"></p><div class="actions"><button class="btn" id="whatsapp">Share on WhatsApp</button><button class="btn secondary" id="copy">Copy message</button></div></div>
+      </div>
+    </section>
+  </main>
+  <footer>Made with ✨ to share happiness • Welcome 2027</footer>
+</div>
+<script>
+  const target = new Date('2027-01-01T00:00:00+05:30').getTime();
+  const pad = n => String(n).padStart(2,'0');
+  function tick(){
+    let diff = target - Date.now();
+    if(diff <= 0){document.getElementById('countdown').innerHTML='<div class="time"><strong>🎉</strong><small>HAPPY NEW YEAR 2027</small></div>';document.getElementById('heroText').textContent='The new year is here! May 2027 be your brightest chapter yet.';return;}
+    document.getElementById('days').textContent=pad(Math.floor(diff/86400000));
+    document.getElementById('hours').textContent=pad(Math.floor(diff%86400000/3600000));
+    document.getElementById('minutes').textContent=pad(Math.floor(diff%3600000/60000));
+    document.getElementById('seconds').textContent=pad(Math.floor(diff%60000/1000));
+  } tick();setInterval(tick,1000);
+  const templates={
+    general:n=>`May 2027 bring you fresh opportunities, good health, peace and countless reasons to smile. Keep shining and make every moment count!`,
+    family:n=>`Wishing you and your family a beautiful 2027 filled with love, togetherness, good health and unforgettable memories.`,
+    friend:n=>`Here's to more laughter, new adventures and dreams coming true. Thank you for being an amazing friend. Have a fantastic 2027!`,
+    love:n=>`May this year bring you endless happiness, warm moments and a thousand reasons to smile. Sending you lots of love in 2027.`,
+    success:n=>`May your dedication lead to success, your courage lead to new opportunities and your dreams become reality. Make 2027 your year!`
+  };
+  let current='';
+  document.getElementById('make').onclick=()=>{
+    const name=document.getElementById('name').value.trim()||'Friend';
+    const kind=document.getElementById('kind').value;
+    current=`Happy New Year 2027, ${name}! 🎉\n\n${templates[kind](name)}\n\nWishing you a wonderful year ahead! ✨`;
+    document.getElementById('greetingTitle').textContent=`Happy New Year, ${name}! 🎉`;
+    document.getElementById('greetingText').textContent=templates[kind](name);
+    document.getElementById('result').classList.add('show');
+  };
+  document.getElementById('whatsapp').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(current),'_blank');
+  document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current);document.getElementById('copy').textContent='Copied ✓';setTimeout(()=>document.getElementById('copy').textContent='Copy message',1600)}catch(e){alert('Please select and copy the greeting text.')}};
+  // Lightweight canvas fireworks; no external libraries.
+  const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');let W,H,particles=[];
+  function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}addEventListener('resize',resize);resize();
+  function burst(x=Math.random()*W,y=Math.random()*H*.65){const colors=['#ffd778','#a78bfa','#60a5fa','#ff8cc6'];for(let i=0;i<55;i++){const a=Math.PI*2*i/55,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:65,color:colors[Math.floor(Math.random()*colors.length)]})}}
+  document.getElementById('celebrate').onclick=()=>{for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.45)),i*180)};
+  let last=0;function animate(t){ctx.clearRect(0,0,W,H);if(t-last>1250){burst();last=t}particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.life--;ctx.globalAlpha=p.life/65;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(animate)}requestAnimationFrame(animate);
+</script>
+</body>
+</html>

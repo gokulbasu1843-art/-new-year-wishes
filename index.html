@@ -132,44 +132,63 @@
   let selected=null;
   document.getElementById('photoFile').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{selected=new Image();selected.onload=()=>{const p=document.getElementById('photoPreview');p.src=reader.result;p.classList.add('show')};selected.src=reader.result};reader.readAsDataURL(file)};
   document.getElementById('makePhoto').onclick=()=>{if(!selected){alert('Please choose a photo first.');return}const c=document.getElementById('greetingCanvas'),x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle='#090b1d';x.fillRect(0,0,w,h);const scale=Math.max(w/selected.width,900/selected.height),iw=selected.width*scale,ih=selected.height*scale;x.save();x.beginPath();x.roundRect(65,65,950,900,35);x.clip();x.drawImage(selected,(w-iw)/2,65+(900-ih)/2,iw,ih);x.restore();const g=x.createLinearGradient(0,900,0,h);g.addColorStop(0,'#17102b');g.addColorStop(1,'#080914');x.fillStyle=g;x.fillRect(0,965,w,385);x.textAlign='center';x.fillStyle='#ffd778';x.font='bold 54px system-ui';x.fillText('HAPPY NEW YEAR',w/2,1060);x.fillStyle='#fff';x.font='bold 110px system-ui';x.fillText('2027',w/2,1180);const n=document.getElementById('photoName').value.trim();x.fillStyle='#d8d4e8';x.font='36px system-ui';x.fillText(n?'With love, '+n:'Wishing you joy, hope & happiness',w/2,1260);const b=document.getElementById('downloadPhoto');b.disabled=false;b.onclick=()=>{const a=document.createElement('a');a.download='new-year-greeting-2027.png';a.href=c.toDataURL('image/png');a.click()}};
-  // Festive bell-and-pad celebration melody. Audio starts only after the visitor taps the sound button.
+  // Warm piano-like New Year theme with bass, chords and a clear melody.
   const sound=document.createElement('button');
   sound.className='btn secondary';sound.id='soundToggle';
   sound.textContent='🎵 Play celebration music';
   document.querySelector('.hero .countdown').after(sound);
   let audioCtx=null,soundOn=false,timer=null;
-  function note(freq,when,duration,volume=.045,type='sine'){
-    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-    osc.type=type;osc.frequency.setValueAtTime(freq,when);
-    gain.gain.setValueAtTime(.0001,when);
-    gain.gain.exponentialRampToValueAtTime(volume,when+.035);
-    gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-    osc.connect(gain);gain.connect(audioCtx.destination);
-    osc.start(when);osc.stop(when+duration+.04);
+  function piano(freq,when,duration=.8,volume=.055){
+    // A soft plucked tone made from harmonics, with a natural quick attack and decay.
+    [1,2,3,4].forEach((harmonic,index)=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(freq*harmonic,when);
+      const level=volume/[1,2.8,6,10][index];
+      gain.gain.setValueAtTime(.0001,when);
+      gain.gain.exponentialRampToValueAtTime(level,when+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,when+duration*(1-index*.12));
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(when);osc.stop(when+duration+.03);
+    });
   }
   function playCelebration(){
     if(!soundOn||!audioCtx)return;
-    const t=audioCtx.currentTime+.06;
-    // A bright, gentle New Year fanfare with layered bell tones.
-    const melody=[659.25,783.99,987.77,783.99,880,1046.5,1174.66,1046.5,987.77,783.99,1046.5,1318.51];
-    melody.forEach((hz,i)=>{
-      const at=t+i*.29;
-      note(hz,at,.72,.042,'sine');
-      note(hz*2,at+.015,.48,.012,'triangle');
+    const t=audioCtx.currentTime+.08;
+    // Bright, familiar major-key phrase, played with a gentle piano-like voice.
+    const melody=[
+      [523.25,0],[659.25,.34],[783.99,.68],[1046.5,1.02],
+      [987.77,1.42],[783.99,1.76],[880,2.10],[1046.5,2.44],
+      [1174.66,2.84],[1046.5,3.18],[987.77,3.52],[783.99,3.86]
+    ];
+    melody.forEach(([hz,offset])=>piano(hz,t+offset,.95,.048));
+    // Warm sustained chord bed and a soft bass pulse.
+    const chords=[
+      {at:0,notes:[261.63,329.63,392],bass:130.81},
+      {at:1.36,notes:[220,261.63,329.63],bass:110},
+      {at:2.72,notes:[196,246.94,293.66],bass:98},
+      {at:4.08,notes:[261.63,329.63,392],bass:130.81}
+    ];
+    chords.forEach(ch=>{
+      ch.notes.forEach(hz=>{
+        const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+        osc.type='triangle';osc.frequency.value=hz;
+        gain.gain.setValueAtTime(.0001,t+ch.at);
+        gain.gain.linearRampToValueAtTime(.012,t+ch.at+.18);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+ch.at+1.45);
+        osc.connect(gain);gain.connect(audioCtx.destination);
+        osc.start(t+ch.at);osc.stop(t+ch.at+1.5);
+      });
+      piano(ch.bass,t+ch.at,.7,.025);
     });
-    // Soft harmonic chords underneath the melody.
-    [[261.63,329.63,392],[220,277.18,329.63],[196,246.94,293.66]].forEach((chord,i)=>{
-      chord.forEach(hz=>note(hz,t+i*1.16,1.35,.012,'triangle'));
-    });
-    // A subtle sparkling tail.
-    [1567.98,1760,2093].forEach((hz,i)=>note(hz,t+3.55+i*.17,.9,.018,'sine'));
+    // Light sparkle at the end, kept subtle.
+    [1567.98,1318.51,1046.5].forEach((hz,i)=>piano(hz,t+4.55+i*.18,.65,.018));
   }
   sound.onclick=async()=>{
     try{
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       if(audioCtx.state==='suspended')await audioCtx.resume();
       soundOn=!soundOn;
-      if(soundOn){sound.textContent='🎶 Celebration music: ON';playCelebration();timer=setInterval(playCelebration,6500)}
+      if(soundOn){sound.textContent='🎶 Celebration music: ON';playCelebration();timer=setInterval(playCelebration,8500)}
       else{clearInterval(timer);sound.textContent='🎵 Play celebration music'}
     }catch(e){sound.textContent='Audio unavailable in this browser'}
   };
